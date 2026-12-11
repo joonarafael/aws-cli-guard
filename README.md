@@ -38,7 +38,7 @@ A cancellation means AWS CLI Guard stopped the command. The wrapper exits with s
 
 Status 3 is reserved for this. The real AWS CLI keeps its own codes, including 0, 1, 2, 130, 252, 253, 254, and 255. After an allowed command, the wrapper is gone and the exit code is the CLI's code. The CLI's own output is not prefixed.
 
-The supported AWS CLI is 2.9.0 through the verified ceiling (2.40.3 in this release). An older CLI is run as-is after a warning, with no policy applied ([Limitations](#limitations)). Recognized `aws sso login` is handed through without policy ([Limitations](#limitations)). Behavior is documented in [Architecture](docs/ARCHITECTURE.md).
+The supported AWS CLI is 2.9.0 through the verified ceiling (2.43.7 in this release). An older CLI is run as-is after a warning, with no policy applied ([Limitations](#limitations)). Recognized `aws sso login` is handed through without policy ([Limitations](#limitations)). Behavior is documented in [Architecture](docs/ARCHITECTURE.md).
 
 Logging is tight by default: an allowed command adds no extra stderr. Set `AWS_CLI_GUARD_LOG=verbose` for one invocation, or set `level = "verbose"` under `[logging]` in `settings.toml`, to print a troubleshooting decision block on stderr.
 

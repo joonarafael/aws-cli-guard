@@ -66,7 +66,7 @@ flowchart TB
 1. **Update-check argv** — if invoked as `aws-cli-guard-update-check`, run helper only.
 2. **Log level** — `AWS_CLI_GUARD_LOG` must be `tight` or `verbose` when set; otherwise cancel.
 3. **Find real AWS** — walk `PATH` or honor `AWS_CLI_GUARD_REAL_AWS`; skip every wrapper copy; refuse if override points at a wrapper.
-4. **CLI version** (Unix) — probe or read `cli-version.json` keyed by session id and binary identity. Below floor **2.9.0** or unreadable: warn and **skip policy**. Between floor and verified ceiling **2.40.3**: run policy. Above ceiling: warn once per session, still run policy.
+4. **CLI version** (Unix) — probe or read `cli-version.json` keyed by session id and binary identity. Below floor **2.9.0** or unreadable: warn and **skip policy**. Between floor and verified ceiling **2.43.7**: run policy. Above ceiling: warn once per session, still run policy.
 5. **`gate.Decide`** when policy applies — refusal exits **3**.
 6. **`ExecRealAWS`** — failure to start cancels with **3**.
 
@@ -147,7 +147,7 @@ Grant check returns whether a grant exists, is expired, mismatched on source, or
 
 ## Global-option parser
 
-`internal/invocation/globals.go` implements AWS CLI global options supported through verified ceiling **2.40.3**, including additions such as `--cli-error-format`, `--output off`, `--help`, and login-related globals. Unknown globals that take values can shift how command and operation are detected — see [FINDINGS.md](FINDINGS.md).
+`internal/invocation/globals.go` implements AWS CLI global options supported through verified ceiling **2.43.7**, including additions such as `--cli-error-format`, `--output off`, `--help`, and login-related globals. Unknown globals that take values can shift how command and operation are detected — see [FINDINGS.md](FINDINGS.md).
 
 ## On-disk state
 

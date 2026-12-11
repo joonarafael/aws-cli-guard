@@ -4,7 +4,9 @@
 set -eu
 
 # Compare the newest AWS CLI v2 tag with the verified ceiling in
-# internal/cliversion/version.go. Keeps one labeled issue up to date.
+# internal/cliversion/version.go. Keeps one labeled issue up to date
+# and assigns WATCH_ASSIGNEE. Mentions that account when the newest tag
+# or the global-option diff changes.
 #
 # Usage:
 #   aws-cli-ceiling-watch.sh run [--dry-run]
@@ -14,6 +16,7 @@ set -eu
 
 MARKER_PREFIX='<!-- aws-cli-ceiling-watch'
 LABEL_NAME='aws-cli-ceiling'
+WATCH_ASSIGNEE=${WATCH_ASSIGNEE:-joonarafael}
 REPO_ROOT=${REPO_ROOT:-.}
 CEILING_FILE="${REPO_ROOT}/internal/cliversion/version.go"
 AWS_CLI_REPO='https://github.com/aws/aws-cli.git'
@@ -181,8 +184,38 @@ marker_value() {
 	body=$1
 	key=$2
 
-	echo "$body" | grep -F 'aws-cli-ceiling-watch' | head -n 1 |
+	print_raw "$body" | grep -F 'aws-cli-ceiling-watch' | head -n 1 |
 		sed -n "s/.*${key}=\\([^ ]*\\).*/\\1/p"
+}
+
+# dash echo turns \n into a real newline, which jq 1.7 rejects inside strings.
+print_raw() {
+	printf '%s\n' "$1"
+}
+
+mention_kind() {
+	action=$1
+	prev_latest=$2
+	latest=$3
+
+	case "$action" in
+	update_comment)
+		echo options
+		;;
+	create)
+		echo ping
+		;;
+	update)
+		if [ "$prev_latest" != "$latest" ]; then
+			echo ping
+		else
+			echo none
+		fi
+		;;
+	*)
+		echo none
+		;;
+	esac
 }
 
 decide() {
@@ -286,10 +319,22 @@ render_title() {
 	echo "AWS CLI ${latest} is newer than verified ceiling ${ceiling}"
 }
 
+render_ping() {
+	assignee=$1
+	latest=$2
+	ceiling=$3
+
+	printf '@%s AWS CLI %s is newer than verified ceiling %s.\n' \
+		"$assignee" "$latest" "$ceiling"
+}
+
 render_comment() {
-	status=$1
-	diff_text=$2
-	prev_diff_empty=$3
+	assignee=$1
+	status=$2
+	diff_text=$3
+	prev_diff_empty=$4
+
+	printf '@%s\n\n' "$assignee"
 
 	if [ "$status" = "unavailable" ]; then
 		echo 'Global options comparison is unavailable for this run.'
@@ -336,10 +381,10 @@ find_open_watch_issue() {
 	)
 
 	matches=$(
-		echo "$issues_json" | jq '[.[] | select(.body | contains("aws-cli-ceiling-watch"))] | sort_by(.number)'
+		print_raw "$issues_json" | jq '[.[] | select(.body | contains("aws-cli-ceiling-watch"))] | sort_by(.number)'
 	)
 
-	count=$(echo "$matches" | jq 'length')
+	count=$(print_raw "$matches" | jq 'length')
 
 	if [ "$count" -eq 0 ]; then
 		echo ''
@@ -347,11 +392,11 @@ find_open_watch_issue() {
 	fi
 
 	if [ "$count" -gt 1 ]; then
-		numbers=$(echo "$matches" | jq -r '[.[].number] | join(", ")')
+		numbers=$(print_raw "$matches" | jq -r '[.[].number] | join(", ")')
 		echo "aws-cli-ceiling-watch: warning: multiple open watch issues: $numbers" >&2
 	fi
 
-	echo "$matches" | jq -r '.[0].number'
+	print_raw "$matches" | jq -r '.[0].number'
 }
 
 write_issue_body_file() {
@@ -411,9 +456,11 @@ run_watch() {
 	issue_num=$(find_open_watch_issue "$GH_REPO")
 
 	prev_fp=''
+	prev_latest=''
 	if [ -n "$issue_num" ]; then
 		issue_body=$(gh issue view "$issue_num" --repo "$GH_REPO" --json body -q .body)
 		prev_fp=$(marker_value "$issue_body" options)
+		prev_latest=$(marker_value "$issue_body" latest)
 	fi
 
 	action=$(decide "$latest" "$ceiling" "$issue_num" "$prev_fp" "$new_fp")
@@ -443,19 +490,45 @@ run_watch() {
 		write_issue_body_file "$body_file" "$latest" "$ceiling" "$new_fp" "$options_section" "$RUN_URL"
 		if [ "$dry_run" -eq 1 ]; then
 			cat "$body_file"
+			echo "assign ${WATCH_ASSIGNEE}"
 		elif [ "$action" = create ]; then
-			gh issue create --repo "$GH_REPO" --title "$title" --label "$LABEL_NAME" \
-				--body-file "$body_file"
+			created_url=$(
+				gh issue create --repo "$GH_REPO" --title "$title" --label "$LABEL_NAME" \
+					--assignee "$WATCH_ASSIGNEE" --body-file "$body_file"
+			)
+			issue_num=${created_url##*/}
+			case "$issue_num" in
+			'' | *[!0-9]*)
+				echo "aws-cli-ceiling-watch: could not parse created issue URL" >&2
+				exit 1
+				;;
+			esac
 		else
-			gh issue edit "$issue_num" --repo "$GH_REPO" --title "$title" --body-file "$body_file"
+			gh issue edit "$issue_num" --repo "$GH_REPO" --title "$title" \
+				--body-file "$body_file" --add-assignee "$WATCH_ASSIGNEE"
 		fi
 
-		if [ "$action" = update_comment ]; then
+		mention=$(mention_kind "$action" "$prev_latest" "$latest")
+		case "$mention" in
+		options)
 			prev_empty=0
 			if [ -z "$prev_fp" ] || [ "$prev_fp" = unavailable ]; then
 				prev_empty=1
 			fi
-			render_comment "$cmp_status" "$diff_text" "$prev_empty" > "$comment_file"
+			render_comment "$WATCH_ASSIGNEE" "$cmp_status" "$diff_text" "$prev_empty" > "$comment_file"
+			;;
+		ping)
+			render_ping "$WATCH_ASSIGNEE" "$latest" "$ceiling" > "$comment_file"
+			;;
+		none)
+			;;
+		*)
+			echo "aws-cli-ceiling-watch: unknown mention: $mention" >&2
+			exit 1
+			;;
+		esac
+
+		if [ "$mention" != none ]; then
 			if [ "$dry_run" -eq 1 ]; then
 				echo '--- comment ---'
 				cat "$comment_file"
@@ -614,12 +687,45 @@ EOF
 	require_snippet "$body_file" 'https://example.test/run/1'
 
 	comment_file=${tmp}/comment.md
-	render_comment ok "$diff_out" 0 > "$comment_file"
+	render_comment joonarafael ok "$diff_out" 0 > "$comment_file"
+	require_snippet "$comment_file" '@joonarafael'
 	require_snippet "$comment_file" 'Global options in `awscli/data/cli.json` changed:'
-	render_comment unavailable '' 0 > "$comment_file"
+	render_comment joonarafael unavailable '' 0 > "$comment_file"
 	require_snippet "$comment_file" 'unavailable'
-	render_comment ok '' 1 > "$comment_file"
+	render_comment joonarafael ok '' 1 > "$comment_file"
 	require_snippet "$comment_file" 'still match'
+
+	render_ping joonarafael 2.44.0 2.43.7 > "$comment_file"
+	require_snippet "$comment_file" '@joonarafael AWS CLI 2.44.0 is newer than verified ceiling 2.43.7.'
+
+	json_sample='{"body":"a\nb"}'
+	parsed=$(print_raw "$json_sample" | jq -r .body)
+	expected=$(printf 'a\nb')
+	if [ "$parsed" != "$expected" ]; then
+		echo "aws-cli-ceiling-watch self-test: print_raw failed" >&2
+		exit 1
+	fi
+
+	assert_mention() {
+		want=$1
+		shift
+		got=$(mention_kind "$@")
+		if [ "$got" != "$want" ]; then
+			echo "aws-cli-ceiling-watch self-test: mention_kind want $want got $got ($*)" >&2
+			exit 1
+		fi
+	}
+
+	assert_mention options update_comment 2.41.0 2.42.0
+	assert_mention ping create '' 2.42.0
+	assert_mention ping update 2.41.0 2.42.0
+	assert_mention none update 2.42.0 2.42.0
+	assert_mention none close 2.41.0 2.42.0
+
+	if [ "$WATCH_ASSIGNEE" != joonarafael ]; then
+		echo "aws-cli-ceiling-watch self-test: WATCH_ASSIGNEE want joonarafael got $WATCH_ASSIGNEE" >&2
+		exit 1
+	fi
 
 	echo "aws-cli-ceiling-watch self-test passed."
 }

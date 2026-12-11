@@ -96,7 +96,7 @@ Found: Globals with values added in AWS CLI 2.32–2.40 (`--cli-error-format`, `
 
 Why it mattered: `configure get` and login flows could be misidentified, skipping or misapplying policy.
 
-What we do now: Parser table through ceiling 2.40.3; login/login_session handling tracked for future issues.
+What we do now: Parser table through ceiling 2.43.7; login/login_session handling tracked for future issues.
 
 Where: [internal/invocation/globals.go](../internal/invocation/globals.go)
 
@@ -255,3 +255,15 @@ Why it mattered: Bash and zsh do not expand `$PATH` inside single quotes. The ne
 What we do now: Quote the prefix alone and write `"$PATH"` so the shell expands it at startup. Re-running `aws-guard shell` replaces a marked block that still uses the old line. An apostrophe in a prefix is escaped as `'\''`; newlines and apostrophes are still rejected before the file is written.
 
 Where: [internal/install/shell_edit.go](../internal/install/shell_edit.go)
+
+## F-22: dash echo breaks JSON for jq
+
+Date: 2026-12-11
+
+Found: On Debian and Ubuntu, `/bin/sh` is dash, and dash `echo` interprets `\n` as a newline. `jq` 1.7 rejects raw U+0000–U+001F characters inside JSON strings.
+
+Why it mattered: The ceiling watch passed `gh issue list --json` through `echo` into `jq`. The job exited 5 and left the watch issue on a stale tag.
+
+What we do now: Write that JSON with `printf '%s\n'`.
+
+Where: [scripts/ci/aws-cli-ceiling-watch.sh](../scripts/ci/aws-cli-ceiling-watch.sh)
