@@ -59,7 +59,7 @@ make dist VERSION=X.Y.Z
 
 Push tag `vX.Y.Z` to create a **draft** GitHub Release; publish manually after verification. Delete a failed draft before re-tagging. Bump `VERSION=` in [README.md](README.md) Quick start when publishing.
 
-Every guarded command, including `aws --version`, goes through policy. The wrapper checks CLI **2.9.0** floor and **2.40.3** verified ceiling ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
+Every guarded command, including `aws --version`, goes through policy. The wrapper checks CLI **2.9.0** floor and **2.43.7** verified ceiling ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
 
 Scratch directories without touching live files:
 
@@ -105,7 +105,7 @@ Subprocess tests in [internal/executor](internal/executor/) compile fakeaws and 
 
 Linux job: `make check`, build, gitleaks, actionlint, ShellCheck, govulncheck report. **govulncheck does not fail the job** — findings land in the job summary and a sticky PR comment ([FINDINGS.md](docs/FINDINGS.md) F-17).
 
-The [AWS CLI Ceiling Watch](.github/workflows/aws-cli-ceiling-watch.yml) workflow runs weekly (Mondays 06:17 UTC) and on manual dispatch. It compares the newest AWS CLI v2 tag with the verified ceiling in [internal/cliversion/version.go](internal/cliversion/version.go). When the release is newer, it keeps a single open issue with label `aws-cli-ceiling`, updates the title and body each run, and comments only when global options in `awscli/data/cli.json` change. When the newest tag matches the ceiling, any open watch issue closes automatically. GitHub may disable scheduled workflows after 60 days without activity in a public repository.
+The [AWS CLI Ceiling Watch](.github/workflows/aws-cli-ceiling-watch.yml) workflow runs weekly (Mondays 06:17 UTC) and on manual dispatch. It compares the newest AWS CLI v2 tag with the verified ceiling in [internal/cliversion/version.go](internal/cliversion/version.go). When the release is newer, it keeps a single open issue with label `aws-cli-ceiling`, assigns `joonarafael`, and updates the title and body each run. It comments, mentioning joonarafael, when the newest tag changes or when global options in `awscli/data/cli.json` change. When the newest tag matches the ceiling, any open watch issue closes automatically. GitHub may disable scheduled workflows after 60 days without activity in a public repository.
 
 Verbose troubleshooting: `AWS_CLI_GUARD_LOG=verbose` or `level = "verbose"` in `settings.toml`.
 
@@ -134,7 +134,7 @@ Update `go.mod`, `GO_VERSION` in [ci.yml](.github/workflows/ci.yml) and [release
 2. Start from the open `aws-cli-ceiling` issue; it lists global-option changes in `awscli/data/cli.json`.
 3. Update [internal/invocation/globals.go](internal/invocation/globals.go) and constants in [internal/cliversion/version.go](internal/cliversion/version.go).
 4. Add tests.
-5. Update ceiling in [README.md](README.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and this file when it names the ceiling (for example the 2.40.3 note under CI scope).
+5. Update ceiling in [README.md](README.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and this file when it names the ceiling (for example the 2.43.7 note under CI scope).
 6. Add a [FINDINGS.md](docs/FINDINGS.md) entry when behavior shifts.
 7. Reference the watch issue with `Fixes #N` in the pull request.
 
