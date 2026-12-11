@@ -4,7 +4,6 @@ import (
 	"aws-cli-guard/internal/policy"
 	"aws-cli-guard/internal/subject"
 	"errors"
-	"strings"
 	"testing"
 )
 
@@ -273,8 +272,17 @@ func TestLoadVersion2FullRoundTrip(t *testing.T) {
 	t.Parallel()
 
 	env := configDirEnv(t)
-	body := strings.TrimSpace(policy.DefaultFileBody)
-	writePolicy(t, env, body)
+	writePolicy(t, env, `version = 2
+
+[defaults]
+action = "prompt"
+
+[environment]
+action = "prompt"
+
+[credential_export]
+action = "prompt"
+`)
 
 	got, err := policy.Load(env)
 	if err != nil {

@@ -9,7 +9,7 @@ import (
 
 // MigrateTargetVersion is the policy schema version migrate rewrites to.
 func MigrateTargetVersion() int {
-	return readVersionAgentActions
+	return writeVersion
 }
 
 // MigrateResult describes one policy migrate run.
@@ -26,7 +26,7 @@ func Migrate(env []string, now time.Time) (MigrateResult, error) {
 		return MigrateResult{Aside: "", FromVersion: 0, Rewrote: false}, err
 	}
 
-	if pol.Version >= readVersionAgentActions {
+	if pol.Version >= writeVersion {
 		return MigrateResult{Aside: "", FromVersion: 0, Rewrote: false}, nil
 	}
 

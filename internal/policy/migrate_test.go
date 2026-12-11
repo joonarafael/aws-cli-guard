@@ -107,6 +107,54 @@ action = "allow"
 	}
 }
 
+func TestMigrateDefaultBodyStaysCurrent(t *testing.T) {
+	t.Parallel()
+
+	env := configDirEnv(t)
+	writePolicy(t, env, policy.DefaultFileBody)
+
+	before := mustReadPolicy(t, env)
+
+	got, err := policy.Load(env)
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+
+	if policy.MigrateTargetVersion() != 4 || got.Version != policy.MigrateTargetVersion() {
+		t.Fatalf("version: got %d target %d", got.Version, policy.MigrateTargetVersion())
+	}
+
+	if got.DefaultAction != policy.ActionPrompt ||
+		!got.HasEnvironmentAction ||
+		got.EnvironmentAction != policy.ActionPrompt ||
+		got.CredentialExport != policy.ActionPrompt {
+		t.Fatalf("actions: %+v", got)
+	}
+
+	if got.HasEnvironmentMarkers || got.EnvironmentMarkers || got.HasAgentDefault ||
+		len(got.AgentProfiles) > 0 {
+		t.Fatalf("agent keys set: %+v", got)
+	}
+
+	if strings.Contains(before, "environment_markers") || strings.Contains(before, "[agents]") {
+		t.Fatalf("body enables detection: %s", before)
+	}
+
+	result, err := policy.Migrate(env, time.Now())
+	if err != nil {
+		t.Fatalf("Migrate: %v", err)
+	}
+
+	if result.Rewrote || result.Aside != "" {
+		t.Fatalf("result: %+v", result)
+	}
+
+	after := mustReadPolicy(t, env)
+	if after != before {
+		t.Fatalf("file changed:\nbefore %q\nafter %q", before, after)
+	}
+}
+
 func TestMigrateTwiceOneAside(t *testing.T) {
 	t.Parallel()
 

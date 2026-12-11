@@ -9,7 +9,8 @@
 // EvaluateExport applies
 // [credential_export]; EvaluateGrant applies grant checking for prompt. The aws
 // wrapper calls Load, Evaluate, EvaluateExport, and EvaluateGrant through internal/gate.
-// Recover moves a broken policy file aside and writes the init default. Corruption
+// Recover moves a broken policy file aside and writes the init default. That default
+// is the current schema and does not enable agent detection. Corruption
 // builds the corrupt-file note that gate prints after output.Cancel; it does not
 // write stderr itself.
 package policy

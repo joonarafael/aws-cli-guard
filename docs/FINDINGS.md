@@ -267,3 +267,15 @@ Why it mattered: The ceiling watch passed `gh issue list --json` through `echo` 
 What we do now: Write that JSON with `printf '%s\n'`.
 
 Where: [scripts/ci/aws-cli-ceiling-watch.sh](../scripts/ci/aws-cli-ceiling-watch.sh)
+
+## F-23: Init wrote a policy schema the same release migrates
+
+Date: 2026-12-11
+
+Found: `aws-guard init` and `aws-guard recover policy` wrote `config.toml` at schema version 2. Migrate treats anything older than version 4 as stale, and upgrade runs migrate on a same-version reinstall.
+
+Why it mattered: Installing twice, or recovering policy and then upgrading, rewrote a file this binary had just created and left a `config.toml.migrated.*` copy. Enforcement did not change.
+
+What we do now: Init and recover write version 4, the migrate target, with the same three `prompt` sections and no agent keys. The write version and the migrate target are the same constant. Versions 1–3 still migrate, still copy aside, and still do not enable agent detection.
+
+Where: [internal/policy/default.go](../internal/policy/default.go), [internal/policy/load.go](../internal/policy/load.go)

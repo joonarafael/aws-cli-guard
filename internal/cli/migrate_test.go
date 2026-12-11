@@ -139,8 +139,13 @@ action = "prompt"
 		t.Fatalf("code = %d", code)
 	}
 
-	if !strings.Contains(stdout.String(), "grants: no file to migrate") {
-		t.Fatalf("stdout: %q", stdout.String())
+	out := stdout.String()
+	if !strings.Contains(out, "policy: rewrote version 2 to version 4") {
+		t.Fatalf("stdout: %q", out)
+	}
+
+	if !strings.Contains(out, "grants: no file to migrate") {
+		t.Fatalf("stdout: %q", out)
 	}
 }
 

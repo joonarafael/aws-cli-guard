@@ -11,13 +11,14 @@ import (
 
 const (
 	maxFileSize             = 1 << 20
-	writeVersion            = 2
+	readVersionEnvironment  = 2
 	readVersionAgent        = 3
 	readVersionAgentActions = 4
+	writeVersion            = readVersionAgentActions
 )
 
 func supportedPolicyVersions() []int {
-	return []int{1, writeVersion, readVersionAgent, readVersionAgentActions}
+	return []int{1, readVersionEnvironment, readVersionAgent, writeVersion}
 }
 
 // Load reads and validates the user policy file from env.
