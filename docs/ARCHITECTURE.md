@@ -280,7 +280,7 @@ Install uses **exclusive create** (`O_CREAT|O_EXCL`) so a partial install cannot
 
 ### Shell startup
 
-`aws-guard shell bash|zsh` inserts a marked `PATH` block into `.bashrc` or `.zshrc`.
+`aws-guard shell bash|zsh` inserts a marked `PATH` block into `.bashrc` or `.zshrc`. The export single-quotes the install prefix and double-quotes `$PATH`, so a new shell keeps its existing path with the prefix first. Running the command again replaces a marked block whose line differs, including one that left `$PATH` inside single quotes.
 
 ## Releases and auto-update
 

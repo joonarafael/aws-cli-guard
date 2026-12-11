@@ -102,7 +102,7 @@ func assertInstallStdout(t *testing.T, prefix string, stdout *bytes.Buffer) {
 		t.Fatalf("stdout = %q, want prefix detail", out)
 	}
 
-	if !strings.Contains(out, "export PATH='"+prefix+":$PATH'\n") {
+	if !strings.Contains(out, "export PATH='"+prefix+"':\"$PATH\"\n") {
 		t.Fatalf("stdout = %q, want export line", out)
 	}
 
