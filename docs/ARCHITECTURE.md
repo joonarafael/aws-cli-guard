@@ -185,7 +185,7 @@ Writes use private permissions, refuse symlinks on target paths, advisory locks 
 | 3 | `[agents.detection] environment_markers` |
 | 4 | `[agents]` default and per-profile actions when markers on |
 
-`aws-guard init` writes **version 2**. `aws-guard migrate` targets **version 4** today.
+`aws-guard init` and `aws-guard recover policy` write **version 4**, the schema `aws-guard migrate` treats as current. That default sets `[defaults]`, `[environment]`, and `[credential_export]` to `prompt` and does not include `[agents]`. Versions 1–3 still load. Migrate rewrites them to version 4 and leaves a version 4 file unchanged.
 
 ### `grants.json`
 
@@ -346,7 +346,7 @@ Unknown keys at a given schema version fail validation with a field path in the 
 
 `aws-guard recover <target>` moves the live file aside (`*.recover.*` pattern) and writes init-safe defaults after terminal confirmation. Targets: `policy`, `grants`, `settings`, `cache` (rebuild directory), `sessions`.
 
-`aws-guard migrate` copies aside (`*.migrated.*`) then rewrites policy to version 4 and grants to version 2 when needed. It does not enable agent detection or add keys the user never set. The live `aws` path never calls migrate.
+`aws-guard migrate` copies aside (`*.migrated.*`) then rewrites policy versions 1–3 to version 4 and grants version 1 to version 2 when needed. It does not enable agent detection or add keys the user never set. A policy file this binary just created is already version 4, so migrate does not copy it aside. The live `aws` path never calls migrate.
 
 ## Verbose decision block
 

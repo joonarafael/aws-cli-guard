@@ -10,7 +10,7 @@ import (
 func encodePolicyV4(pol Policy) []byte {
 	var buf bytes.Buffer
 
-	_, _ = fmt.Fprintf(&buf, "version = %d\n\n", readVersionAgentActions)
+	_, _ = fmt.Fprintf(&buf, "version = %d\n\n", writeVersion)
 
 	writeActionSection(&buf, "defaults", pol.DefaultAction)
 	_, _ = fmt.Fprint(&buf, "\n")
