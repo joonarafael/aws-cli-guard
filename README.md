@@ -16,7 +16,7 @@ Binaries for Linux and macOS (`amd64` and `arm64`) ship on [GitHub Releases](htt
 VERSION=0.1.0; curl -fsSL "https://github.com/joonarafael/aws-cli-guard/releases/download/v${VERSION}/install.sh" | sh -s -- --version "$VERSION" && export PATH="$HOME/.local/share/aws-cli-guard:$PATH" && aws-guard shell bash && aws-guard init
 ```
 
-For zsh, use `aws-guard shell zsh` instead of `aws-guard shell bash`. Re-running the install line upgrades binaries in place. A second `aws-guard init` reports that the policy file already exists. Run `aws-guard help` to list every control-plane command.
+For zsh, use `aws-guard shell zsh` instead of `aws-guard shell bash`. Re-running the install line upgrades binaries in place. A second `aws-guard init` reports that the policy file already exists. Run `aws-guard help` to list every control-plane command. `aws-guard <command> --help` or `aws-guard <command> -h` prints that command's row from the same list.
 
 ## Limitations
 

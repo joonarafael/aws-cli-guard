@@ -84,7 +84,7 @@ func TestRunUnknownCommandListsCommandsOnStderr(t *testing.T) {
 
 	var stderr bytes.Buffer
 
-	status := cli.Run([]string{progName, "unknown-cmd"}, nil, &bytes.Buffer{}, &stderr)
+	status := cli.Run([]string{progName, unknownCommand}, nil, &bytes.Buffer{}, &stderr)
 	if status != output.CancelStatus {
 		t.Fatalf("status = %d, want %d", status, output.CancelStatus)
 	}
@@ -96,7 +96,7 @@ func TestRunUnknownCommandListsCommandsOnStderr(t *testing.T) {
 		t.Fatalf("stderr missing command list: %q", text)
 	}
 
-	if strings.Contains(text, "unknown-cmd") {
+	if strings.Contains(text, unknownCommand) {
 		t.Fatalf("stderr must not echo argv: %q", text)
 	}
 }

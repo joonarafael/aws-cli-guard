@@ -15,6 +15,7 @@ import (
 
 const (
 	allowSubcommand   = "allow"
+	allowUsage        = "usage: aws-guard allow <profile> [--ttl <duration>]"
 	allowTestProfile  = "production-admin"
 	allowCredProcTest = "UNIQUE-CRED-PROC-COMMAND-ALLOW-TEST"
 	allowTTLFlag      = "--ttl"

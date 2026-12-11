@@ -12,6 +12,7 @@ const (
 	progName       = "aws-guard"
 	cliExtraArg    = "extra"
 	flagPrefixTest = "--prefix"
+	unknownCommand = "unknown-cmd"
 )
 
 func TestRunNoArgs(t *testing.T) {
@@ -32,14 +33,14 @@ func TestRunUnknownCommand(t *testing.T) {
 
 	var stderr bytes.Buffer
 
-	status := cli.Run([]string{progName, "unknown-cmd"}, nil, &bytes.Buffer{}, &stderr)
+	status := cli.Run([]string{progName, unknownCommand}, nil, &bytes.Buffer{}, &stderr)
 	if status != output.CancelStatus {
 		t.Fatalf("status = %d, want %d", status, output.CancelStatus)
 	}
 
 	assertUsageLine(t, stderr.String())
 
-	if strings.Contains(stderr.String(), "unknown-cmd") {
+	if strings.Contains(stderr.String(), unknownCommand) {
 		t.Fatalf("stderr must not echo argv: %q", stderr.String())
 	}
 }

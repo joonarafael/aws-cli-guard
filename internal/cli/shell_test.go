@@ -8,7 +8,10 @@ import (
 	"testing"
 )
 
-const shellSubcommand = "shell"
+const (
+	shellSubcommand = "shell"
+	shellBash       = "bash"
+)
 
 func TestRunShellUsageTooFewArgs(t *testing.T) {
 	t.Parallel()
@@ -47,7 +50,7 @@ func TestRunShellUsagePrefixWithoutDir(t *testing.T) {
 	var stderr bytes.Buffer
 
 	status := cli.Run(
-		[]string{progName, shellSubcommand, "bash", flagPrefixTest},
+		[]string{progName, shellSubcommand, shellBash, flagPrefixTest},
 		nil,
 		&bytes.Buffer{},
 		&stderr,
@@ -65,7 +68,7 @@ func TestRunShellUsageRemoveWithExtraArg(t *testing.T) {
 	var stderr bytes.Buffer
 
 	status := cli.Run(
-		[]string{progName, shellSubcommand, "bash", "--remove", cliExtraArg},
+		[]string{progName, shellSubcommand, shellBash, "--remove", cliExtraArg},
 		nil,
 		&bytes.Buffer{},
 		&stderr,

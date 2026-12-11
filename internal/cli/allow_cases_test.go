@@ -221,7 +221,7 @@ func TestRunAllowUsageAndInvalidNoEcho(t *testing.T) {
 		{
 			name: "usage missing profile",
 			args: []string{progName, allowSubcommand},
-			want: "usage: aws-guard allow <profile> [--ttl <duration>]",
+			want: allowUsage,
 		},
 		{
 			name: "invalid ttl",

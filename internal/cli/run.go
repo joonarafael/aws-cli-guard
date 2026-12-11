@@ -49,8 +49,12 @@ func routeCommand(
 	confirm confirmFunc,
 	updatesReadLine readLineFunc,
 ) int {
+	if printCommandHelp(args, stdout) {
+		return 0
+	}
+
 	switch args[1] {
-	case helpCommand, "--help", "-h":
+	case helpCommand, helpFlag, helpShortFlag:
 		return runHelp(stdout)
 	case versionCommand, "--version":
 		return runVersion(stdout)
