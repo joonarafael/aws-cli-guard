@@ -235,7 +235,7 @@ Last check result and user notice state for auto-update.
 | `shell bash\|zsh` | No | home | startup file block |
 | `help`, `version` | No | embedded version | — |
 
-Per-command `--help` is not implemented yet; see GitHub issue tracker.
+`aws-guard <command> --help` and `aws-guard <command> -h` print that command's help-table row on stdout and exit 0 when the flag is the only argument after the command name. Any other usage error still exits 3.
 
 ## Agent detection
 

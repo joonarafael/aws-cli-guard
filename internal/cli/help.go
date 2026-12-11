@@ -12,6 +12,9 @@ const (
 	helpCommand    = "help"
 	versionCommand = "version"
 	usagePrefix    = "usage: aws-guard "
+	helpFlag       = "--help"
+	helpShortFlag  = "-h"
+	helpArgsExact  = 3
 )
 
 type helpEntry struct {
@@ -116,8 +119,38 @@ func usageSynopsis(usageLine string) string {
 
 func printCommandList(w io.Writer) {
 	for _, row := range helpEntries() {
-		_, _ = fmt.Fprintf(w, "  %s\n    %s\n", row.synopsis, row.description)
+		printCommandRow(w, row)
 	}
+}
+
+func printCommandRow(w io.Writer, row helpEntry) {
+	_, _ = fmt.Fprintf(w, "  %s\n    %s\n", row.synopsis, row.description)
+}
+
+// soleCommandHelp reports whether the only argument after the command is a help flag.
+// A help flag anywhere else stays a usage error so it cannot replace a real invocation.
+func soleCommandHelp(args []string) bool {
+	if len(args) != helpArgsExact {
+		return false
+	}
+
+	return args[2] == helpFlag || args[2] == helpShortFlag
+}
+
+func printCommandHelp(args []string, stdout io.Writer) bool {
+	if !soleCommandHelp(args) {
+		return false
+	}
+
+	for _, row := range helpEntries() {
+		if row.command == args[1] {
+			printCommandRow(stdout, row)
+
+			return true
+		}
+	}
+
+	return false
 }
 
 func runHelp(stdout io.Writer) int {
