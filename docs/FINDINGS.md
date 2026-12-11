@@ -243,3 +243,15 @@ Why it mattered: Treating checksum-only verification as publisher authentication
 What we do now: Maintainers sign `checksums.txt` offline or via the **Sign Release Checksums** workflow (**Production** environment, out-of-band SHA-256 input, separate from the build workflow). `install.sh` and the update helper verify that signature (pinned public key) before SHA-256 checks. The draft **Release** workflow does not hold the signing secret.
 
 Where: [install.sh](../install.sh), [internal/update/minisign.go](../internal/update/minisign.go), [internal/update/minisign.pub](../internal/update/minisign.pub)
+
+## F-21: Single quotes around `$PATH` drop the rest of the path
+
+Date: 2026-12-11
+
+Found: The shell startup block and the post-install export hint wrapped the whole assignment in single quotes: `export PATH='prefix:$PATH'`.
+
+Why it mattered: Bash and zsh do not expand `$PATH` inside single quotes. The next shell's `PATH` was the prefix plus a literal `$PATH` entry, so ordinary commands disappeared.
+
+What we do now: Quote the prefix alone and write `"$PATH"` so the shell expands it at startup. Re-running `aws-guard shell` replaces a marked block that still uses the old line. An apostrophe in a prefix is escaped as `'\''`; newlines and apostrophes are still rejected before the file is written.
+
+Where: [internal/install/shell_edit.go](../internal/install/shell_edit.go)

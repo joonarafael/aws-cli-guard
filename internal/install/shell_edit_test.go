@@ -21,8 +21,50 @@ func TestEditShellStartupAppend(t *testing.T) {
 		t.Fatal("want changed")
 	}
 
-	if !strings.Contains(got, "export PATH='"+prefix+":$PATH'") {
-		t.Fatalf("got %q", got)
+	want := "export PATH='" + prefix + `':"$PATH"`
+	if !strings.Contains(got, want) {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+}
+
+func TestShellPathExportQuoting(t *testing.T) {
+	t.Parallel()
+
+	got := shellPathExport(`/opt/my dir/$HOME`)
+	want := `export PATH='/opt/my dir/$HOME':"$PATH"`
+
+	if got != want {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+
+	got = shellPathExport("it's")
+	want = `export PATH='it'\''s':"$PATH"`
+
+	if got != want {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+}
+
+func TestEditShellStartupRepairsLiteralPath(t *testing.T) {
+	t.Parallel()
+
+	const prefix = "/opt/aws-cli-guard"
+
+	before := "# aws-cli-guard begin\nexport PATH='" + prefix +
+		":$PATH'\n# aws-cli-guard end\n"
+
+	after, changed, err := editShellStartup(before, prefix, false)
+	if err != nil {
+		t.Fatalf("edit: %v", err)
+	}
+
+	if !changed {
+		t.Fatal("want changed")
+	}
+
+	want := "# aws-cli-guard begin\n" + shellPathExport(prefix) + "\n# aws-cli-guard end\n"
+	if after != want {
+		t.Fatalf("got %q, want %q", after, want)
 	}
 }
 

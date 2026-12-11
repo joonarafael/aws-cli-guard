@@ -10,6 +10,6 @@ import (
 
 func writeSuccess(stdout io.Writer, prefix string) {
 	output.Detail(stdout, "prefix: "+prefix)
-	_, _ = fmt.Fprintf(stdout, "export PATH='%s:$PATH'\n", prefix)
+	_, _ = fmt.Fprintln(stdout, shellPathExport(prefix))
 	output.Detail(stdout, "shell: aws-guard shell bash or aws-guard shell zsh")
 }

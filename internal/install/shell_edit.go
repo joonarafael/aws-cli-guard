@@ -2,7 +2,6 @@ package install
 
 import (
 	"errors"
-	"fmt"
 	"strings"
 )
 
@@ -22,9 +21,19 @@ var ErrShellUnsupportedLineEndings = errors.New(
 func shellBlockLines(prefix string) []string {
 	return []string{
 		shellMarkerBegin,
-		fmt.Sprintf("export PATH='%s:$PATH'", prefix),
+		shellPathExport(prefix),
 		shellMarkerEnd,
 	}
+}
+
+// shellPathExport quotes prefix so spaces and $ stay literal. "$PATH" stays
+// double-quoted so the shell expands the existing path when it starts.
+func shellPathExport(prefix string) string {
+	return "export PATH=" + shellSingleQuote(prefix) + `:"$PATH"`
+}
+
+func shellSingleQuote(value string) string {
+	return "'" + strings.ReplaceAll(value, "'", `'\''`) + "'"
 }
 
 func shellBlock(prefix string) string {
