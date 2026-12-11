@@ -1,3 +1,5 @@
+![AWS CLI Guard banner](docs/assets/banner-picture.png)
+
 # AWS CLI Guard
 
 AWS CLI Guard is a local wrapper around AWS CLI v2 that sits earlier on `PATH` and asks for approval before commands run under a guarded profile. You choose **allow**, **prompt**, or **deny** per profile, grant temporary access from your terminal, and optionally apply stricter rules when a coding agent is recognized.
