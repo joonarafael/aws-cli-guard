@@ -316,7 +316,7 @@ Verbose mode prints a decision block (policy load paths, subject, grant status).
 
 Supported: Linux and macOS on `amd64` and `arm64`. Windows builds compile `!unix` stubs; the wrapper does not exec there.
 
-Run `make check` on macOS before merging changes to paths, exec, tty capture, or file durability code.
+CI runs `make test` and `make build` on `macos-15` (arm64). The Linux job still runs `make check` and the scanners.
 
 ## How tests are built
 

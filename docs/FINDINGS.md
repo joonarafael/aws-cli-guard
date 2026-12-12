@@ -279,3 +279,15 @@ Why it mattered: Installing twice, or recovering policy and then upgrading, rewr
 What we do now: Init and recover write version 4, the migrate target, with the same three `prompt` sections and no agent keys. The write version and the migrate target are the same constant. Versions 1–3 still migrate, still copy aside, and still do not enable agent detection.
 
 Where: [internal/policy/default.go](../internal/policy/default.go), [internal/policy/load.go](../internal/policy/load.go)
+
+## F-24: Minisign 2 writes SLH-DSA keys the tests cannot verify
+
+Date: 2026-12-12
+
+Found: Minisign 2.0, which Homebrew installs as `minisign`, generates SLH-DSA keys by default. Signatures go to `.minisig2`. The public-key algorithm tag is `SL`.
+
+Why it mattered: `make test` on the macOS runner failed. `aead.dev/minisign` rejected the key (`invalid public key algorithm 19539`), and the install tests looked for `checksums.txt.minisig`, which that CLI no longer writes.
+
+What we do now: The macOS CI job installs pinned minisign 0.12, which still creates Ed25519 keys and `.minisig` files. Linux CI keeps the distro package. Release verification stays on Ed25519.
+
+Where: [.github/workflows/ci.yml](../.github/workflows/ci.yml)
