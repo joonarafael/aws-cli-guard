@@ -8,7 +8,7 @@ How to build AWS CLI Guard from source, run tests, cut releases, and send pull r
 
 - **Go** — same major version as the `go` line in [go.mod](go.mod). Linux and macOS are supported development hosts.
 - **C compiler** — required for `make test` (race detector, `CGO_ENABLED=1`). `make build` uses `CGO_ENABLED=0`.
-- **minisign** — required for `make test` (release install and auto-update verification tests). CI installs it with `apt-get` on Linux and Homebrew on macOS.
+- **minisign** — required for `make test` (release install and auto-update verification tests). Use a 0.x release: 2.0 writes SLH-DSA keys and `.minisig2` files ([FINDINGS.md](docs/FINDINGS.md) F-24). Linux CI uses the distro package. The macOS job installs pinned 0.12.
 - **No AWS account** — tests use a fake AWS executable.
 
 Windows is not a supported development or runtime target; `make vet` and `make lint` still type-check `!unix` stubs.

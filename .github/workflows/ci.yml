@@ -23,6 +23,9 @@ env:
     ACTIONLINT_VERSION: 1.7.7
     SHELLCHECK_VERSION: 0.11.0
     GOVULNCHECK_VERSION: v1.1.4
+    # 2.0 defaults to SLH-DSA and writes .minisig2. Tests need Ed25519 .minisig files.
+    MINISIGN_DARWIN_VERSION: "0.12"
+    MINISIGN_DARWIN_SHA256: 89000b19535765f9cffc65a65d64a820f433ef6db8020667f7570e06bf6aac63
 
 jobs:
     check:
@@ -152,10 +155,19 @@ jobs:
                   cache-dependency-path: go.sum
 
             - name: Install minisign
-              run: brew install minisign
-              env:
-                  HOMEBREW_NO_AUTO_UPDATE: 1
-                  HOMEBREW_NO_INSTALL_UPGRADE: 1
+              run: |
+                  set -euo pipefail
+                  archive="minisign-${MINISIGN_DARWIN_VERSION}-macos.zip"
+                  url="https://github.com/jedisct1/minisign/releases/download/${MINISIGN_DARWIN_VERSION}/${archive}"
+                  install_dir="${RUNNER_TEMP}/minisign-${MINISIGN_DARWIN_VERSION}"
+                  mkdir -p "$install_dir"
+                  curl -fsSL -o "${install_dir}/${archive}" "$url"
+                  printf '%s  %s\n' "$MINISIGN_DARWIN_SHA256" "$archive" | (cd "$install_dir" && shasum -a 256 -c -)
+                  unzip -q "${install_dir}/${archive}" -d "$install_dir"
+                  chmod 755 "${install_dir}/minisign"
+                  xattr -c "${install_dir}/minisign"
+                  echo "${install_dir}" >> "$GITHUB_PATH"
+                  command -v minisign
 
             - name: Use Readonly Go Modules
               run: echo 'GOFLAGS=-mod=readonly' >> "$GITHUB_ENV"
