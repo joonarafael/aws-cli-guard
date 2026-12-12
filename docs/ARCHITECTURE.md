@@ -74,7 +74,7 @@ flowchart TB
 
 1. Reconcile verbose level from env + settings (after settings load).
 2. **Parse invocation** — global options and command token ([internal/invocation](../internal/invocation)).
-3. **`aws sso login`** — recognized login forms hand off immediately; settings, policy, and grants are not loaded.
+3. **Recognized login** — `aws sso login`, and `aws login` whose other arguments are known globals, `--remote`, or `--redirect-port` with an integer, hand off immediately. Settings, policy, and grants are not loaded. Any other `aws login` shape cancels with exit 3 before those files are loaded, and the message does not include argv. `aws logout` and `aws signup` stay on the guarded path.
 4. **Policy file present** — missing `config.toml` cancels with init guidance.
 5. **Subject** — resolve named profile, environment credentials, or unresolved; warn on `default` profile.
 6. **Load** `settings.toml`, `config.toml`, `grants.json` — corrupt or unsupported versions cancel (**3**).
@@ -93,7 +93,7 @@ flowchart TD
     findReal --> cliVer[CLI version gate Unix]
     cliVer -->|below floor| execSkip[Exec no policy]
     cliVer -->|supported/newer| decide[gate.Decide]
-    decide --> login{sso login?}
+    decide --> login{recognized login?}
     login -->|yes| allowLogin[allow]
     login -->|no| loadState[settings policy grants]
     loadState --> agentCtx[stdin and markers]
@@ -118,7 +118,7 @@ flowchart TD
 
 ### Precedence (simplified)
 
-Login handoff bypasses all policy. Session off bypasses policy for non-agents. Recognized agents consult `[agents]` before normal profile rules. Credential-export commands use `[credential_export]` before profile rules. Grants satisfy `prompt` only when fingerprint matches.
+Login handoff bypasses all policy. An unrecognized `aws login` shape cancels before policy load. Session off bypasses policy for non-agents. Recognized agents consult `[agents]` before normal profile rules. Credential-export commands use `[credential_export]` before profile rules. Grants satisfy `prompt` only when fingerprint matches.
 
 ### Credential export commands
 
@@ -147,7 +147,7 @@ Grant check returns whether a grant exists, is expired, mismatched on source, or
 
 ## Global-option parser
 
-`internal/invocation/globals.go` implements AWS CLI global options supported through verified ceiling **2.43.7**, including additions such as `--cli-error-format`, `--output off`, `--help`, and login-related globals. Unknown globals that take values can shift how command and operation are detected — see [FINDINGS.md](FINDINGS.md).
+`internal/invocation/globals.go` implements AWS CLI global options supported through verified ceiling **2.43.7**, including additions such as `--cli-error-format`, `--output off`, `--help`, and login-related globals. Unknown globals that take values can shift how command and operation are detected — see [FINDINGS.md](FINDINGS.md). `--remote` and `--redirect-port` are `aws login` command options, not globals. The login recognizer accepts them only for that command. `--redirect-port` takes an integer, so that value is not a subcommand.
 
 ## On-disk state
 

@@ -98,6 +98,8 @@ Why it mattered: `configure get` and login flows could be misidentified, skippin
 
 What we do now: Parser table through ceiling 2.43.7; login/login_session handling tracked for future issues.
 
+Follow-up (2026-12-12): Recognized `aws login` hands off. An unrecognized `aws login` shape cancels. `login_session` fingerprints are unchanged. See F-25.
+
 Where: [internal/invocation/globals.go](../internal/invocation/globals.go)
 
 ## F-09: Darwin terminal check on /dev/null returns ENODEV
@@ -291,3 +293,15 @@ Why it mattered: `make test` on the macOS runner failed. `aead.dev/minisign` rej
 What we do now: The macOS CI job installs pinned minisign 0.12, which still creates Ed25519 keys and `.minisig` files. Linux CI keeps the distro package. Release verification stays on Ed25519.
 
 Where: [.github/workflows/ci.yml](../.github/workflows/ci.yml)
+
+## F-25: aws login --redirect-port occupies the operation slot
+
+Date: 2026-12-12
+
+Found: `aws login` is a top-level command. Its `--redirect-port` option takes an integer and is not a global. The global parser stores that integer in the operation field. On `aws sso login`, value options come after the word `login`, so the operation stays `login`.
+
+Why it mattered: A handoff that requires an empty operation misses `aws login --redirect-port 8080`. A handoff of every argv whose first positional is `login` skips policy when an unknown value-taking option sits in front of `login` and the real CLI parses a different command.
+
+What we do now: Hand off `aws sso login` as before. Hand off `aws login` when every other argument is a known global, `--remote`, or `--redirect-port` with an integer value, in any position. Any other `aws login` shape cancels with exit 3 before policy load, and the message does not include argv. `aws logout` and `aws signup` stay on the guarded path. The CLI still checks that the port is between 1 and 65535.
+
+Where: [internal/invocation/login.go](../internal/invocation/login.go), [internal/invocation/login_form.go](../internal/invocation/login_form.go)

@@ -29,8 +29,8 @@ AWS CLI Guard is a PATH-based local wrapper. It makes accidental misuse less lik
 - Agent detection is best-effort. Omitting or spoofing its signals defeats it, and a missing signal does not prove the caller is a person.
 - A process that can change the installation, `PATH`, or local files can step around the wrapper.
 - An AWS CLI older than 2.9.0, or one whose version cannot be read, is handed through after a warning, with no policy.
-- This build recognizes `aws sso login`, including with `--profile` or `--sso-session`, and hands it through with no policy and no grant. A login form this build does not recognize follows the normal guarded path. A later command that uses a profile is still subject to policy.
-- `aws login` and the `login_session` profile key are not treated specially; they follow the normal guarded path.
+- This build hands through `aws sso login`, including with `--profile` or `--sso-session`, and `aws login` when the other arguments are known globals, `--remote`, or `--redirect-port`. Those forms use no policy and no grant. Any other `aws login` shape cancels. `aws logout` and `aws signup` follow the normal guarded path. A later command that uses a profile is still subject to policy.
+- The `login_session` profile key is not part of the grant fingerprint. Commands that use a profile after login follow the normal guarded path.
 
 For the current terminal session only, `aws-guard off` (with confirmation on the controlling terminal) and `aws-guard on` turn policy off and on. A new terminal starts with policy on. A recognized AI agent still follows policy when detection is on. Writing `sessions.json` under the state directory is a same-user bypass, like editing policy or grants locally. Persistent installation-wide disable is separate (see [Architecture](docs/ARCHITECTURE.md#install-upgrade-and-persistent-disable)). For actual authorization, AWS-side controls remain authoritative.
 
@@ -40,7 +40,7 @@ A cancellation means AWS CLI Guard stopped the command. The wrapper exits with s
 
 Status 3 is reserved for this. The real AWS CLI keeps its own codes, including 0, 1, 2, 130, 252, 253, 254, and 255. After an allowed command, the wrapper is gone and the exit code is the CLI's code. The CLI's own output is not prefixed.
 
-The supported AWS CLI is 2.9.0 through the verified ceiling (2.43.7 in this release). An older CLI is run as-is after a warning, with no policy applied ([Limitations](#limitations)). Recognized `aws sso login` is handed through without policy ([Limitations](#limitations)). Behavior is documented in [Architecture](docs/ARCHITECTURE.md).
+The supported AWS CLI is 2.9.0 through the verified ceiling (2.43.7 in this release). An older CLI is run as-is after a warning, with no policy applied ([Limitations](#limitations)). Recognized `aws sso login` and `aws login` are handed through without policy ([Limitations](#limitations)). Behavior is documented in [Architecture](docs/ARCHITECTURE.md).
 
 Logging is tight by default: an allowed command adds no extra stderr. Set `AWS_CLI_GUARD_LOG=verbose` for one invocation, or set `level = "verbose"` under `[logging]` in `settings.toml`, to print a troubleshooting decision block on stderr.
 
@@ -75,7 +75,7 @@ Put the install prefix **before** the real AWS CLI on `PATH`. After install, run
 
 ## After install: approve profiles before commands run
 
-After `aws-guard init`, every profile in `config.toml` defaults to `prompt`, including `default`. Commands such as `aws --version`, `aws help`, `aws configure`, and `aws configure sso` use the `default` profile when you do not pass `--profile`, so they are blocked until you allow that profile or create a grant. `aws sso login` is handed through without a grant.
+After `aws-guard init`, every profile in `config.toml` defaults to `prompt`, including `default`. Commands such as `aws --version`, `aws help`, `aws configure`, and `aws configure sso` use the `default` profile when you do not pass `--profile`, so they are blocked until you allow that profile or create a grant. `aws sso login` and `aws login` are handed through without a grant.
 
 To proceed:
 

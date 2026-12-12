@@ -90,7 +90,7 @@ Commands that print long-term access keys are a separate policy class. Default p
 
 ### Login handoff
 
-Recognized `aws sso login` invocations are handed to the real CLI without policy so users can refresh SSO sessions. Other login flows follow normal guarded evaluation unless documented otherwise in [ARCHITECTURE.md](ARCHITECTURE.md).
+Recognized `aws sso login` and `aws login` invocations are handed to the real CLI without policy so users can refresh sessions. `aws login` is recognized when every other argument is a known global, the flag `--remote`, or `--redirect-port` with an integer value. A port outside the CLI's accepted range is still handed off. Any other `aws login` shape cancels with exit 3. `aws logout` and `aws signup` follow normal guarded evaluation. Details are in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Principles
 

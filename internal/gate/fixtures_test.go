@@ -18,6 +18,7 @@ const (
 	gateSSOCommand          = "sso"
 	gateLoginOperation      = "login"
 	gateLogoutOperation     = "logout"
+	gateRedirectPortFlag    = "--redirect-port"
 	gateConfigureCommand    = "configure"
 	gateExportCredentialsOp = "export-credentials"
 )

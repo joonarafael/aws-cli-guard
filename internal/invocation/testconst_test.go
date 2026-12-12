@@ -8,4 +8,8 @@ const (
 	settingSecretKey     = "aws_secret_access_key"
 	settingSessionToken  = "aws_session_token"
 	settingRegion        = "region"
+	optOutput            = "--output"
+	optCLIErrorFormat    = "--cli-error-format"
+	optRemote            = "--remote"
+	optRedirectPort      = "--redirect-port"
 )
