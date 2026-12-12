@@ -131,3 +131,37 @@ jobs:
               with:
                   header: govulncheck
                   path: govulncheck-comment.md
+
+    macos:
+        name: macOS Test and Build
+        runs-on: macos-15
+        timeout-minutes: 20
+        permissions:
+            contents: read
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Setup Go
+              uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+              with:
+                  go-version: ${{ env.GO_VERSION }}
+                  cache-dependency-path: go.sum
+
+            - name: Install minisign
+              run: brew install minisign
+              env:
+                  HOMEBREW_NO_AUTO_UPDATE: 1
+                  HOMEBREW_NO_INSTALL_UPGRADE: 1
+
+            - name: Use Readonly Go Modules
+              run: echo 'GOFLAGS=-mod=readonly' >> "$GITHUB_ENV"
+
+            - name: Test
+              run: make test
+
+            - name: Check Build
+              run: make build

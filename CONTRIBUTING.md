@@ -8,7 +8,7 @@ How to build AWS CLI Guard from source, run tests, cut releases, and send pull r
 
 - **Go** — same major version as the `go` line in [go.mod](go.mod). Linux and macOS are supported development hosts.
 - **C compiler** — required for `make test` (race detector, `CGO_ENABLED=1`). `make build` uses `CGO_ENABLED=0`.
-- **minisign** — required for `make test` (release install and auto-update verification tests). CI installs it with `apt-get`.
+- **minisign** — required for `make test` (release install and auto-update verification tests). CI installs it with `apt-get` on Linux and Homebrew on macOS.
 - **No AWS account** — tests use a fake AWS executable.
 
 Windows is not a supported development or runtime target; `make vet` and `make lint` still type-check `!unix` stubs.
@@ -28,7 +28,7 @@ make md-lint
 
 Markdown uses [rumdl](https://github.com/rvben/rumdl), pinned by `RUMDL_VERSION` in the [Makefile](Makefile). The first `make md-lint` or `make md-fmt` downloads it into `.cache/rumdl` with SHA-256 verification.
 
-Run `make check` before pushing. CI runs the same gate on Linux ([.github/workflows/ci.yml](.github/workflows/ci.yml)). Release tags run `make check` before assets ([.github/workflows/release.yml](.github/workflows/release.yml)).
+Run `make check` before pushing. CI runs that gate on Linux, and `make test` plus `make build` on macOS ([.github/workflows/ci.yml](.github/workflows/ci.yml)). Release tags run `make check` before assets ([.github/workflows/release.yml](.github/workflows/release.yml)).
 
 ### Dogfooding without installing
 
@@ -94,8 +94,8 @@ Session-off unit tests inject `session.ControllingTTY`. Otherwise a development 
 
 ### Platform checks
 
-- **Linux** — primary CI host (`ubuntu-24.04`).
-- **macOS** — run `make check` on a laptop before merging changes to `internal/paths`, `exec_unix.go`, PATH discovery, tty capture, or file durability.
+- **Linux** — `ubuntu-24.04` runs `make check`, the build, and the scanners.
+- **macOS** — `macos-15` (arm64) runs `make test` and `make build`.
 
 ### Integration tests
 
@@ -104,6 +104,8 @@ Subprocess tests in [internal/executor](internal/executor/) compile fakeaws and 
 ### CI scope
 
 Linux job: `make check`, build, gitleaks, actionlint, ShellCheck, govulncheck report. **govulncheck does not fail the job** — findings land in the job summary and a sticky PR comment ([FINDINGS.md](docs/FINDINGS.md) F-17).
+
+The macOS job runs `make test` and `make build` only. Gitleaks, actionlint, ShellCheck, and govulncheck stay on the Linux job.
 
 The [AWS CLI Ceiling Watch](.github/workflows/aws-cli-ceiling-watch.yml) workflow runs weekly (Mondays 06:17 UTC) and on manual dispatch. It compares the newest AWS CLI v2 tag with the verified ceiling in [internal/cliversion/version.go](internal/cliversion/version.go). When the release is newer, it keeps a single open issue with label `aws-cli-ceiling`, assigns `joonarafael`, and updates the title and body each run. It comments, mentioning joonarafael, when the newest tag changes or when global options in `awscli/data/cli.json` change. When the newest tag matches the ceiling, any open watch issue closes automatically. GitHub may disable scheduled workflows after 60 days without activity in a public repository.
 
