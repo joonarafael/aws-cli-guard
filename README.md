@@ -10,10 +10,10 @@ It is meant to reduce accidental misuse—not to replace IAM, SSO, or organizati
 
 Prerequisites: Linux or macOS, with `curl`, `minisign`, `sha256sum` or `shasum`, and AWS CLI v2 on `PATH`. `install.sh` exits 3 when one of those tools is missing.
 
-Binaries for Linux and macOS (`amd64` and `arm64`) ship on [GitHub Releases](https://github.com/joonarafael/aws-cli-guard/releases). Pin a version and run one line (bash); the example uses **0.1.1**—substitute a newer tag when you install:
+Binaries for Linux and macOS (`amd64` and `arm64`) ship on [GitHub Releases](https://github.com/joonarafael/aws-cli-guard/releases). Pin a version and run one line (bash); the example uses **0.2.0**—substitute a newer tag when you install:
 
 ```bash
-VERSION=0.1.1; curl -fsSL "https://github.com/joonarafael/aws-cli-guard/releases/download/v${VERSION}/install.sh" | sh -s -- --version "$VERSION" && export PATH="$HOME/.local/share/aws-cli-guard:$PATH" && aws-guard shell bash && aws-guard init
+VERSION=0.2.0; curl -fsSL "https://github.com/joonarafael/aws-cli-guard/releases/download/v${VERSION}/install.sh" | sh -s -- --version "$VERSION" && export PATH="$HOME/.local/share/aws-cli-guard:$PATH" && aws-guard shell bash && aws-guard init
 ```
 
 For zsh, use `aws-guard shell zsh` instead of `aws-guard shell bash`. Re-running the install line upgrades binaries in place. A second `aws-guard init` reports that the policy file already exists. Run `aws-guard help` to list every control-plane command. `aws-guard <command> --help` or `aws-guard <command> -h` prints that command's row from the same list.
