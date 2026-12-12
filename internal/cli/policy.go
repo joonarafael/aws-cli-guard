@@ -150,28 +150,44 @@ func writePolicyExplain(stdout io.Writer, env []string, pol policy.Policy, profi
 
 	output.Detail(stdout, "action: "+string(decision.Action))
 	output.Detail(stdout, "basis: "+decision.Basis.Label())
+	output.Detail(stdout, "precedence: "+decision.Basis.Label())
 
 	prof, hasProf := pol.Profiles[profile]
 	if hasProf && prof.HasApprovalTTL {
 		output.Detail(stdout, "approval_ttl: "+prof.ApprovalTTL.String())
 	}
 
-	writeGrantRequirement(stdout, decision.Action)
+	writeGrantRequirement(stdout, "grant", decision.Action)
 	output.Detail(stdout, "credential_export: "+string(pol.CredentialExport))
+	writeExplainMarkers(stdout, pol)
 
 	agentDecision := policy.EvaluateForCaller(pol, subj, true)
 	if policy.IsAgentBasis(agentDecision.Basis) {
-		output.Detail(stdout, "agent_action: "+string(agentDecision.Action))
-		output.Detail(stdout, "agent_basis: "+agentDecision.Basis.Label())
+		writeAgentExplain(stdout, agentDecision)
 	}
 }
 
-func writeGrantRequirement(stdout io.Writer, action policy.Action) {
+func writeExplainMarkers(stdout io.Writer, pol policy.Policy) {
+	if !pol.HasEnvironmentMarkers {
+		return
+	}
+
+	output.Detail(stdout, "environment_markers: "+strconv.FormatBool(pol.EnvironmentMarkers))
+}
+
+func writeAgentExplain(stdout io.Writer, decision policy.Decision) {
+	output.Detail(stdout, "agent_action: "+string(decision.Action))
+	output.Detail(stdout, "agent_basis: "+decision.Basis.Label())
+	output.Detail(stdout, "agent_precedence: "+decision.Basis.Label())
+	writeGrantRequirement(stdout, "agent_grant", decision.Action)
+}
+
+func writeGrantRequirement(stdout io.Writer, key string, action policy.Action) {
 	if action == policy.ActionPrompt {
-		output.Detail(stdout, "grant: required")
+		output.Detail(stdout, key+": required")
 
 		return
 	}
 
-	output.Detail(stdout, "grant: not used")
+	output.Detail(stdout, key+": not used")
 }
