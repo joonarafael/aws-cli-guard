@@ -100,13 +100,18 @@ You can also run `aws-guard upgrade` explicitly (`aws-guard upgrade [--prefix di
 
 If migrate fails after upgrade, stderr prints diagnosis plus recovery steps: use a `*.migrated.*` sibling if one was created, fix the file and run `aws-guard migrate`, use `aws-guard recover policy` or `aws-guard recover grants` on a terminal for corrupt files, or move the config, state, and cache directories aside and run `aws-guard init` to start over. Moving config also moves `settings.toml`; you can move that file back. A broken install prefix can be moved aside and reinstalled without deleting policy.
 
-## Uninstall (manual)
+## Uninstall
 
-1. If the installation is persistently disabled, run `aws-guard enable` first. `aws-guard shell --remove` refuses while the prefix is in the disabled layout.
-2. Run `aws-guard shell bash --remove` and/or `aws-guard shell zsh --remove`. Pass `--prefix` when you used a custom install directory. If the marked block is missing, delete the lines from `# aws-cli-guard begin` through `# aws-cli-guard end` by hand in `.bashrc` or `.zshrc`.
-3. Delete `~/.local/share/aws-cli-guard` (or your `--prefix` directory). For a shared prefix, remove only `aws`, `aws-guard`, `aws-cli-guard-disable`, `aws-cli-guard-manifest`, and any `aws.aside` or `aws-cli-guard-disabled` artifacts the disable swap created.
-4. Optional: delete `~/.config/aws-cli-guard`, `~/.local/state/aws-cli-guard`, and `~/.cache/aws-cli-guard` if you do not want policy, grants, or cache data to remain.
-5. Open a new terminal and run `command -v aws`. You should see the real AWS CLI; the wrapper never modified it.
+Run `aws-guard uninstall [--prefix dir] [--purge]`. The command asks you to type `uninstall` on the terminal before it removes anything. It deletes the install prefix (or only its shipped files when the directory is shared), removes marked Bash or zsh startup blocks for that prefix, and leaves policy, grants, settings, sessions, and cache in place unless you also pass `--purge` and confirm with `purge`. The real AWS CLI is never modified. Open a new terminal afterward.
+
+`--purge` is the only way this command deletes `~/.config/aws-cli-guard`, `~/.local/state/aws-cli-guard`, and `~/.cache/aws-cli-guard` (or your user-database paths).
+
+If the command refuses, use this manual fallback:
+
+1. If the installation is persistently disabled, run `aws-guard enable` first. Uninstall and `aws-guard shell --remove` refuse while the disabled layout is present.
+2. If startup integration is a marked block uninstall will not edit, delete the lines from `# aws-cli-guard begin` through `# aws-cli-guard end` by hand in `.bashrc` or `.zshrc`, or use another shell's rc file as needed.
+3. For a shared `--prefix`, remove only `aws`, `aws-guard`, `aws-cli-guard-disable`, `aws-cli-guard-manifest`, and partial or incoming artifacts the installer or disable script may leave.
+4. Open a new terminal and run `command -v aws`. You should see the real AWS CLI.
 
 ## Documentation
 

@@ -229,6 +229,7 @@ Last check result and user notice state for auto-update.
 | `migrate` | No | policy, grants | bump schema versions |
 | `install` | No | release bundle | prefix + manifest |
 | `upgrade` | No | manifest, policy | replace binaries, migrate |
+| `uninstall` | Confirm `uninstall`; optional `purge` | manifest, startup files | prefix allowlist; optional config, state, cache |
 | `off` | TTY confirm + controlling TTY | session | `sessions.json` |
 | `on` | No | session | `sessions.json` |
 | `disable` / `enable` | disable script uses TTY | manifest | swap `aws` via script |
@@ -281,6 +282,10 @@ Install uses **exclusive create** (`O_CREAT|O_EXCL`) so a partial install cannot
 ### Shell startup
 
 `aws-guard shell bash|zsh` inserts a marked `PATH` block into `.bashrc` or `.zshrc`. The export single-quotes the install prefix and double-quotes `$PATH`, so a new shell keeps its existing path with the prefix first. Running the command again replaces a marked block whose line differs, including one that left `$PATH` inside single quotes.
+
+### Uninstall
+
+`aws-guard uninstall` removes one install prefix and startup blocks that match that prefix. Preflight reads the manifest and startup files; it refuses while persistent disable artifacts are present, when installed `aws` or `aws-guard` are not wrappers this binary can verify, or when manifest `real_aws` would be removed. It unlinks only reserved prefix names plus `.partial.*` crash siblings; the manifest is removed last so a rerun can finish. A shared prefix directory stays when other files remain. Startup editing removes exactly the three-line marked block whose middle line is the current export for this prefix or the legacy single-quoted `$PATH` form (F-21). Any other marked shape exits 3 without writes. With `--purge`, a second confirmation deletes only recognized files under config, state, and cache (including `.partial.`, `.corrupt.`, and `.migrated.` siblings). Partial prefix removal exits 3 and skips purge.
 
 ## Releases and auto-update
 

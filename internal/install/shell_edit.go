@@ -32,6 +32,11 @@ func shellPathExport(prefix string) string {
 	return "export PATH=" + shellSingleQuote(prefix) + `:"$PATH"`
 }
 
+// shellPathExportLegacy is the pre-F-21 export line uninstall may remove.
+func shellPathExportLegacy(prefix string) string {
+	return "export PATH=" + shellSingleQuote(prefix+":$PATH")
+}
+
 func shellSingleQuote(value string) string {
 	return "'" + strings.ReplaceAll(value, "'", `'\''`) + "'"
 }
@@ -137,6 +142,104 @@ func appendShellBlock(content, block string) (string, bool, error) {
 	next := prefix + block + "\n"
 
 	return next, true, nil
+}
+
+func shellExportLineMatchesPrefix(line, prefix string) bool {
+	return line == shellPathExport(prefix) || line == shellPathExportLegacy(prefix)
+}
+
+func parseShellExportPrefix(line string) (string, bool) {
+	const head = "export PATH="
+	if !strings.HasPrefix(line, head) {
+		return "", false
+	}
+
+	rest := line[len(head):]
+
+	const modernSuffix = `:"$PATH"`
+	if strings.HasSuffix(rest, modernSuffix) {
+		body := rest[:len(rest)-len(modernSuffix)]
+
+		prefix, ok := unquoteShellSingleQuoted(body)
+		if !ok {
+			return "", false
+		}
+
+		return prefix, true
+	}
+
+	if len(rest) < 2 || rest[0] != '\'' || rest[len(rest)-1] != '\'' {
+		return "", false
+	}
+
+	inner, ok := unquoteShellSingleQuoted(rest)
+	if !ok || !strings.HasSuffix(inner, ":$PATH") {
+		return "", false
+	}
+
+	return strings.TrimSuffix(inner, ":$PATH"), true
+}
+
+func unquoteShellSingleQuoted(quoted string) (string, bool) {
+	if len(quoted) < 2 || quoted[0] != '\'' || quoted[len(quoted)-1] != '\'' {
+		return "", false
+	}
+
+	body := quoted[1 : len(quoted)-1]
+
+	var out strings.Builder
+
+	for idx := 0; idx < len(body); idx++ {
+		if body[idx] != '\'' {
+			out.WriteByte(body[idx])
+
+			continue
+		}
+
+		if idx+1 >= len(body) || body[idx+1] != '\'' {
+			return "", false
+		}
+
+		out.WriteByte('\'')
+
+		idx++
+	}
+
+	return out.String(), true
+}
+
+func editShellStartupUninstall(content, prefix string) (string, bool, error) {
+	beginAt, endAt, err := markerPositions(content)
+	if err != nil {
+		return "", false, err
+	}
+
+	if beginAt < 0 {
+		return content, false, nil
+	}
+
+	const markedBlockInnerSpan = 2
+	if endAt-beginAt != markedBlockInnerSpan {
+		return "", false, ErrShellBlockUnrecognized
+	}
+
+	lines := strings.Split(content, "\n")
+	middle := lines[beginAt+1]
+
+	if shellExportLineMatchesPrefix(middle, prefix) {
+		return editShellStartup(content, prefix, true)
+	}
+
+	exported, ok := parseShellExportPrefix(middle)
+	if !ok {
+		return "", false, ErrShellBlockUnrecognized
+	}
+
+	if exported != prefix {
+		return content, false, nil
+	}
+
+	return editShellStartup(content, prefix, true)
 }
 
 func joinStartupLines(lines []string) string {

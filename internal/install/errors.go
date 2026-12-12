@@ -62,3 +62,26 @@ var ErrShellStartupUpdate = errors.New("aws-cli-guard: shell startup file could 
 
 // ErrShellNameUnsupported is returned when the shell name is not bash or zsh.
 var ErrShellNameUnsupported = errors.New("aws-cli-guard: shell name is not supported")
+
+// ErrUninstallAbsent is returned when uninstall finds no installation in the prefix.
+var ErrUninstallAbsent = errors.New("aws-cli-guard: no installation to uninstall")
+
+// ErrUninstallPartial is returned when uninstall removed some files but not all.
+var ErrUninstallPartial = errors.New("aws-cli-guard: uninstall did not finish")
+
+// ErrShellBlockUnrecognized is returned when a marked shell block is not removable.
+var ErrShellBlockUnrecognized = errors.New(
+	"aws-cli-guard: shell startup block is not recognizable for uninstall",
+)
+
+// PurgeLayoutError is returned when a user store directory has unexpected contents.
+type PurgeLayoutError struct {
+	Store string
+}
+
+func (e *PurgeLayoutError) Error() string {
+	return "aws-cli-guard: purge layout: " + e.Store
+}
+
+// ErrPurgeNotEmpty is returned when a store directory still has entries after purge.
+var ErrPurgeNotEmpty = errors.New("aws-cli-guard: purge: directory not empty")

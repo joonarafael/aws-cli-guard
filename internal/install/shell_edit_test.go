@@ -158,6 +158,43 @@ func TestEditShellStartupRemoveMissingBlock(t *testing.T) {
 	}
 }
 
+func TestEditShellStartupUninstallLegacyBlock(t *testing.T) {
+	t.Parallel()
+
+	const prefix = "/opt/aws-cli-guard"
+
+	before := "# aws-cli-guard begin\nexport PATH='" + prefix + ":$PATH'\n# aws-cli-guard end\n"
+
+	after, changed, err := editShellStartupUninstall(before, prefix)
+	if err != nil {
+		t.Fatalf("edit: %v", err)
+	}
+
+	if !changed || strings.Contains(after, prefix) {
+		t.Fatalf("got %q changed=%v", after, changed)
+	}
+}
+
+func TestEditShellStartupUninstallOtherPrefixUntouched(t *testing.T) {
+	t.Parallel()
+
+	const (
+		mine   = "/mine"
+		others = "/others"
+	)
+
+	before := "# aws-cli-guard begin\n" + shellPathExport(others) + "\n# aws-cli-guard end\n"
+
+	after, changed, err := editShellStartupUninstall(before, mine)
+	if err != nil {
+		t.Fatalf("edit: %v", err)
+	}
+
+	if changed || after != before {
+		t.Fatalf("got %q changed=%v", after, changed)
+	}
+}
+
 func TestEditShellStartupConflictingMarkers(t *testing.T) {
 	t.Parallel()
 
