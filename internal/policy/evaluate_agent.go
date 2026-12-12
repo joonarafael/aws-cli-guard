@@ -49,7 +49,7 @@ func IsAgentBasis(b Basis) bool {
 	switch b {
 	case BasisAgentProfile, BasisAgentDefault:
 		return true
-	case BasisProfile, BasisDefault, BasisCredentialExport, BasisEnvironment:
+	case BasisProfile, BasisDefault, BasisCredentialExport, BasisEnvironment, BasisCLIUpdate:
 		return false
 	default:
 		return false

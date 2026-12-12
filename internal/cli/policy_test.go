@@ -49,6 +49,7 @@ approval_ttl = "5m"
 	assertStdoutContains(t, out, "aws-cli-guard: defaults: prompt\n")
 	assertStdoutContains(t, out, "aws-cli-guard: environment: prompt\n")
 	assertStdoutContains(t, out, "aws-cli-guard: environment_basis: environment\n")
+	assertStdoutContains(t, out, "aws-cli-guard: cli_update: prompt\n")
 	assertDetailOrder(t, out, "profile: dev-readonly", "profile: production-admin")
 	assertStdoutContains(t, out, "aws-cli-guard: approval_ttl: 5m0s\n")
 }

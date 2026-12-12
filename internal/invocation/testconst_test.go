@@ -10,6 +10,8 @@ const (
 	settingRegion        = "region"
 	optOutput            = "--output"
 	optCLIErrorFormat    = "--cli-error-format"
+	optHelp              = "--help"
+	helpWord             = "help"
 	optRemote            = "--remote"
 	optRedirectPort      = "--redirect-port"
 )

@@ -7,6 +7,7 @@ type document struct {
 	Agents           *agentsDocument            `toml:"agents"`
 	Profiles         map[string]profileDocument `toml:"profiles"`
 	CredentialExport *credentialExportDocument  `toml:"credential_export"`
+	CLIUpdate        *cliUpdateDocument         `toml:"cli_update"`
 }
 
 type agentsDocument struct {
@@ -33,6 +34,10 @@ type profileDocument struct {
 }
 
 type credentialExportDocument struct {
+	Action *string `toml:"action"`
+}
+
+type cliUpdateDocument struct {
 	Action *string `toml:"action"`
 }
 

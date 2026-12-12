@@ -66,6 +66,7 @@ func writePolicyList(stdout io.Writer, pol policy.Policy) {
 	output.Detail(stdout, "environment: "+string(envDecision.Action))
 	output.Detail(stdout, "environment_basis: "+envDecision.Basis.Label())
 	output.Detail(stdout, "credential_export: "+string(pol.CredentialExport))
+	output.Detail(stdout, "cli_update: "+string(pol.CLIUpdate))
 
 	if pol.HasEnvironmentMarkers {
 		output.Detail(stdout, "environment_markers: "+strconv.FormatBool(pol.EnvironmentMarkers))
@@ -159,6 +160,7 @@ func writePolicyExplain(stdout io.Writer, env []string, pol policy.Policy, profi
 
 	writeGrantRequirement(stdout, "grant", decision.Action)
 	output.Detail(stdout, "credential_export: "+string(pol.CredentialExport))
+	output.Detail(stdout, "cli_update: "+string(pol.CLIUpdate))
 	writeExplainMarkers(stdout, pol)
 
 	agentDecision := policy.EvaluateForCaller(pol, subj, true)

@@ -39,7 +39,8 @@ approval_ttl = "5m"
 		t.Fatalf("Load: %v", err)
 	}
 
-	if got.Version != 4 || got.DefaultAction != policy.ActionDeny {
+	if got.Version != 5 || got.DefaultAction != policy.ActionDeny ||
+		got.CLIUpdate != policy.ActionPrompt {
 		t.Fatalf("policy: %+v", got)
 	}
 
@@ -55,6 +56,10 @@ approval_ttl = "5m"
 	body := mustReadPolicy(t, env)
 	if strings.Contains(body, "user_declared") || strings.Contains(body, "environment_markers") {
 		t.Fatalf("body should not enable detection: %s", body)
+	}
+
+	if !strings.Contains(body, "[cli_update]\naction = \"prompt\"\n") {
+		t.Fatalf("body missing cli_update prompt: %s", body)
 	}
 }
 
@@ -77,20 +82,58 @@ environment_markers = false
 		t.Fatalf("Load: %v", err)
 	}
 
-	if got.Version != 4 || !got.HasEnvironmentMarkers || got.EnvironmentMarkers {
+	if got.Version != 5 || !got.HasEnvironmentMarkers || got.EnvironmentMarkers ||
+		got.CLIUpdate != policy.ActionPrompt {
 		t.Fatalf("markers: %+v", got)
 	}
 }
 
-func TestMigrateVersion4LeavesFileUnchanged(t *testing.T) {
+func TestMigrateVersion4AddsCLIUpdate(t *testing.T) {
+	t.Parallel()
+
+	env := configDirEnv(t)
+	writePolicy(t, env, `version = 4
+
+[defaults]
+action = "allow"
+`)
+
+	result, err := policy.Migrate(env, time.Now())
+	if err != nil {
+		t.Fatalf("Migrate: %v", err)
+	}
+
+	if !result.Rewrote || result.FromVersion != 4 {
+		t.Fatalf("result: %+v", result)
+	}
+
+	got, err := policy.Load(env)
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+
+	if got.Version != 5 || got.DefaultAction != policy.ActionAllow ||
+		got.CLIUpdate != policy.ActionPrompt {
+		t.Fatalf("policy: %+v", got)
+	}
+
+	if got.HasEnvironmentMarkers || got.HasAgentDefault {
+		t.Fatalf("agent keys set: %+v", got)
+	}
+}
+
+func TestMigrateVersion5LeavesFileUnchanged(t *testing.T) {
 	t.Parallel()
 
 	env := configDirEnv(t)
 	original := `# keep
-version = 4
+version = 5
 
 [defaults]
 action = "allow"
+
+[cli_update]
+action = "deny"
 `
 	writePolicy(t, env, original)
 
@@ -120,14 +163,15 @@ func TestMigrateDefaultBodyStaysCurrent(t *testing.T) {
 		t.Fatalf("Load: %v", err)
 	}
 
-	if policy.MigrateTargetVersion() != 4 || got.Version != policy.MigrateTargetVersion() {
+	if policy.MigrateTargetVersion() != 5 || got.Version != policy.MigrateTargetVersion() {
 		t.Fatalf("version: got %d target %d", got.Version, policy.MigrateTargetVersion())
 	}
 
 	if got.DefaultAction != policy.ActionPrompt ||
 		!got.HasEnvironmentAction ||
 		got.EnvironmentAction != policy.ActionPrompt ||
-		got.CredentialExport != policy.ActionPrompt {
+		got.CredentialExport != policy.ActionPrompt ||
+		got.CLIUpdate != policy.ActionPrompt {
 		t.Fatalf("actions: %+v", got)
 	}
 

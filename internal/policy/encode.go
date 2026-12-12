@@ -7,7 +7,7 @@ import (
 	"strconv"
 )
 
-func encodePolicyV4(pol Policy) []byte {
+func encodePolicy(pol Policy) []byte {
 	var buf bytes.Buffer
 
 	_, _ = fmt.Fprintf(&buf, "version = %d\n\n", writeVersion)
@@ -23,6 +23,9 @@ func encodePolicyV4(pol Policy) []byte {
 	writeAgentsSections(&buf, pol)
 
 	writeActionSection(&buf, "credential_export", pol.CredentialExport)
+	_, _ = fmt.Fprint(&buf, "\n")
+
+	writeActionSection(&buf, "cli_update", pol.CLIUpdate)
 	_, _ = fmt.Fprint(&buf, "\n")
 
 	writeProfileSections(&buf, pol.Profiles)

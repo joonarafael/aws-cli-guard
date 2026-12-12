@@ -280,6 +280,8 @@ Why it mattered: Installing twice, or recovering policy and then upgrading, rewr
 
 What we do now: Init and recover write version 4, the migrate target, with the same three `prompt` sections and no agent keys. The write version and the migrate target are the same constant. Versions 1–3 still migrate, still copy aside, and still do not enable agent detection.
 
+Note (2026-12-12): Init and recover now write version 5. Version 4 is no longer the migrate target. See F-26.
+
 Where: [internal/policy/default.go](../internal/policy/default.go), [internal/policy/load.go](../internal/policy/load.go)
 
 ## F-24: Minisign 2 writes SLH-DSA keys the tests cannot verify
@@ -305,3 +307,15 @@ Why it mattered: A handoff that requires an empty operation misses `aws login --
 What we do now: Hand off `aws sso login` as before. Hand off `aws login` when every other argument is a known global, `--remote`, or `--redirect-port` with an integer value, in any position. Any other `aws login` shape cancels with exit 3 before policy load, and the message does not include argv. `aws logout` and `aws signup` stay on the guarded path. The CLI still checks that the port is between 1 and 65535.
 
 Where: [internal/invocation/login.go](../internal/invocation/login.go), [internal/invocation/login_form.go](../internal/invocation/login_form.go)
+
+## F-26: aws update is a local installer, and its skip check is a boolean string
+
+Date: 2026-12-12
+
+Found: `aws update`, present since AWS CLI 2.36.0, downloads and runs the official install script. It is not an AWS API call. The wrapper treated a bare `aws update` as the implicit `default` profile. `[credential_export]` only adds a refusal. It does not replace the profile grant. botocore `ensure_boolean`, which the CLI uses for `AWS_CLI_INSTALL_SKIP_SIGNATURE_VERIFICATION` at ceiling 2.43.7, is true only for the case-insensitive string `true`. `1` and `yes` do not skip verification, and the value is not trimmed. The updater download builds its own HTTP session, so `--no-verify-ssl` does not change that download.
+
+Why it mattered: Allowing the command through the default profile would also allow every other default-profile command. Copying the export gate would still require a default-profile grant when `[cli_update]` is `allow`. Treating every non-empty environment value as a skip would refuse values the CLI ignores. Treating only the exact spelling `true` would miss `TRUE`.
+
+What we do now: Schema version 5 adds `[cli_update]`, default `prompt`. `prompt` and `deny` refuse, and a grant does not satisfy `prompt`. `allow` runs a recognized `aws update` without a profile grant. Unrecognized shapes cancel before policy load. The environment value cancels only when it matches `true` in any case. Versions 1–4 still load. The section is rejected on those versions, and a missing section behaves as `prompt`.
+
+Where: [internal/policy](../internal/policy/), [internal/invocation/update.go](../internal/invocation/update.go), [internal/invocation/update_form.go](../internal/invocation/update_form.go), [internal/invocation/update_env.go](../internal/invocation/update_env.go), [internal/gate](../internal/gate/)

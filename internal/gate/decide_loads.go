@@ -26,6 +26,7 @@ func decideLoadFiles(
 	stderr io.Writer,
 	envLevel settings.Level,
 	inv invocation.Invocation,
+	recognizedUpdate bool,
 ) (decideLoaded, bool) {
 	err := policy.Present(env)
 	if err != nil {
@@ -37,7 +38,9 @@ func decideLoadFiles(
 	}
 
 	subj := subject.Resolve(args, env)
-	subject.WarnDefaultProfile(stderr, subj)
+	if !recognizedUpdate {
+		subject.WarnDefaultProfile(stderr, subj)
+	}
 
 	level, ok := loadSettingsLevel(stderr, env, envLevel, inv, subj, realAWS)
 	if !ok {

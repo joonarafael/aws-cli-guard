@@ -110,7 +110,7 @@ action = "prompt"
 	}
 
 	out := stdout.String()
-	if !strings.Contains(out, "policy: rewrote version 1 to version 4") {
+	if !strings.Contains(out, "policy: rewrote version 1 to version 5") {
 		t.Fatalf("stdout: %q", out)
 	}
 
@@ -140,7 +140,7 @@ action = "prompt"
 	}
 
 	out := stdout.String()
-	if !strings.Contains(out, "policy: rewrote version 2 to version 4") {
+	if !strings.Contains(out, "policy: rewrote version 2 to version 5") {
 		t.Fatalf("stdout: %q", out)
 	}
 

@@ -3,8 +3,14 @@
 // Parse sets PrintsAccessKeys for the fixed set of commands that print access keys.
 // IsLogin recognizes aws sso login. ClassifyLogin also recognizes aws login
 // with --remote and --redirect-port, and reports an unrecognized aws login shape.
+// ClassifyUpdate recognizes aws update when every other argument is a known global,
+// and reports any other aws update shape. UpdateSkipsVerification reports the
+// AWS_CLI_INSTALL_SKIP_SIGNATURE_VERIFICATION values that skip installer signature
+// checks at this ceiling: only the case-insensitive string true.
 // Neither runs the AWS CLI.
 // Raising the verified ceiling in internal/cliversion requires rechecking the option
-// table and these login forms. --remote and --redirect-port are command options,
-// so they do not appear in the cli.json global-option diff.
+// table, these login forms, the aws update form, and that boolean. --remote and
+// --redirect-port are aws login command options. --skip-signature-verification is
+// an aws update command option. Those options do not appear in the cli.json global
+// diff. Recheck that the updater download still ignores CLI TLS globals.
 package invocation

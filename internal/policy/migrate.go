@@ -37,7 +37,7 @@ func Migrate(env []string, now time.Time) (MigrateResult, error) {
 		return empty, mapMigrateError(pol.Path, err)
 	}
 
-	body := encodePolicyV4(pol)
+	body := encodePolicy(pol)
 
 	err = files.WriteAtomic(pol.Path, body)
 	if err != nil {

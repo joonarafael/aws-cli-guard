@@ -11,7 +11,7 @@ const (
 	fixtureSecret           = "AKIAIOSFODNN7EXAMPLE-policy-body"
 	policyKeyAgents         = "agents"
 	policyKeyAgentsDefault  = "agents.default"
-	policySupportedVersions = "1, 2, 3, 4"
+	policySupportedVersions = "1, 2, 3, 4, 5"
 )
 
 func configDirEnv(t *testing.T) []string {

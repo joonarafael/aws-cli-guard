@@ -16,7 +16,7 @@ func classifyLoginHandoffTailCases() []classifyLoginCase {
 		},
 		{
 			name: "help flag",
-			args: []string{awsBin, loginOp, "--help"},
+			args: []string{awsBin, loginOp, optHelp},
 			want: invocation.LoginHandoff,
 		},
 	}
@@ -96,7 +96,7 @@ func classifyLoginOrdinaryCases() []classifyLoginCase {
 		},
 		{
 			name: "help command",
-			args: []string{awsBin, "help", loginOp},
+			args: []string{awsBin, helpWord, loginOp},
 			want: invocation.LoginOrdinary,
 		},
 	}

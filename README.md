@@ -30,6 +30,7 @@ AWS CLI Guard is a PATH-based local wrapper. It makes accidental misuse less lik
 - A process that can change the installation, `PATH`, or local files can step around the wrapper.
 - An AWS CLI older than 2.9.0, or one whose version cannot be read, is handed through after a warning, with no policy.
 - This build hands through `aws sso login`, including with `--profile` or `--sso-session`, and `aws login` when the other arguments are known globals, `--remote`, or `--redirect-port`. Those forms use no policy and no grant. Any other `aws login` shape cancels. `aws logout` and `aws signup` follow the normal guarded path. A later command that uses a profile is still subject to policy.
+- Recognized `aws update` is the command plus known globals only. It follows `[cli_update]`. Init sets that action to `prompt`, so the command is refused until the action is `allow`. A profile grant does not approve it. Any other `aws update` shape cancels. So does `--skip-signature-verification`. So does `AWS_CLI_INSTALL_SKIP_SIGNATURE_VERIFICATION` set to `true` in any letter case.
 - The `login_session` profile key is not part of the grant fingerprint. Commands that use a profile after login follow the normal guarded path.
 
 For the current terminal session only, `aws-guard off` (with confirmation on the controlling terminal) and `aws-guard on` turn policy off and on. A new terminal starts with policy on. A recognized AI agent still follows policy when detection is on. Writing `sessions.json` under the state directory is a same-user bypass, like editing policy or grants locally. Persistent installation-wide disable is separate (see [Architecture](docs/ARCHITECTURE.md#install-upgrade-and-persistent-disable)). For actual authorization, AWS-side controls remain authoritative.
@@ -75,7 +76,7 @@ Put the install prefix **before** the real AWS CLI on `PATH`. After install, run
 
 ## After install: approve profiles before commands run
 
-After `aws-guard init`, every profile in `config.toml` defaults to `prompt`, including `default`. Commands such as `aws --version`, `aws help`, `aws configure`, and `aws configure sso` use the `default` profile when you do not pass `--profile`, so they are blocked until you allow that profile or create a grant. `aws sso login` and `aws login` are handed through without a grant.
+After `aws-guard init`, every profile in `config.toml` defaults to `prompt`, including `default`. Commands such as `aws --version`, `aws help`, `aws configure`, and `aws configure sso` use the `default` profile when you do not pass `--profile`, so they are blocked until you allow that profile or create a grant. `aws sso login` and `aws login` are handed through without a grant. `aws update` follows `[cli_update]`, which init sets to `prompt`, until that action is `allow`.
 
 To proceed:
 

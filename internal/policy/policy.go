@@ -26,6 +26,7 @@ type Policy struct {
 	EnvironmentAction     Action
 	HasEnvironmentAction  bool
 	CredentialExport      Action
+	CLIUpdate             Action
 	EnvironmentMarkers    bool
 	HasEnvironmentMarkers bool
 	HasAgentDefault       bool

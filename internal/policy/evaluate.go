@@ -18,6 +18,8 @@ const (
 	BasisAgentProfile
 	// BasisAgentDefault is [agents] default for a recognized caller.
 	BasisAgentDefault
+	// BasisCLIUpdate is [cli_update] action for a recognized aws update.
+	BasisCLIUpdate
 )
 
 // Decision is the profile-policy outcome for one credential subject.
@@ -41,13 +43,16 @@ func (b Basis) Label() string {
 		return "agents.profile"
 	case BasisAgentDefault:
 		return "agents.default"
+	case BasisCLIUpdate:
+		return "cli_update"
 	default:
 		return ""
 	}
 }
 
-// Evaluate returns the profile action for subj under pol. It does not check grants
-// or [credential_export]; callers apply EvaluateExport and EvaluateGrant separately.
+// Evaluate returns the profile action for subj under pol. It does not check grants,
+// [credential_export], or [cli_update]. Callers apply EvaluateExport, EvaluateCLIUpdate,
+// and EvaluateGrant separately.
 func Evaluate(pol Policy, subj subject.Subject) Decision {
 	switch subj.Kind {
 	case subject.NamedProfile:
