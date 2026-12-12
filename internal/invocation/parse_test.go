@@ -289,7 +289,7 @@ func failureArgsForReason(reason string) []string {
 	case "empty-profile-name":
 		return []string{awsBin, "--profile=", "s3", "ls"}
 	case reasonGlobalOptionInvalidValue:
-		return []string{awsBin, "--output", "JSON", "s3", "ls"}
+		return []string{awsBin, optOutput, "JSON", "s3", "ls"}
 	default:
 		return []string{awsBin, "s3", "ls"}
 	}

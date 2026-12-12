@@ -19,6 +19,7 @@ const (
 	reasonSessionsUnusable  = "the session file is unusable"
 	reasonSessionsPathUnset = "the session path could not be resolved"
 	reasonSessionsReadFail  = "the session file could not be read"
+	reasonUnrecognizedLogin = "the login command is not a recognized form"
 )
 
 // Decide reports whether the wrapper may exec the real AWS CLI for args and env.
@@ -31,10 +32,18 @@ func Decide(args []string, env []string, realAWS string, stderr io.Writer) bool 
 	}
 
 	inv := invocation.Parse(args)
-	if inv.IsLogin() {
+
+	disposition := invocation.ClassifyLogin(args)
+	if disposition == invocation.LoginHandoff {
 		writeLoginHandoff(stderr, envLevel, env, inv, realAWS)
 
 		return true
+	}
+
+	if disposition == invocation.LoginAmbiguous {
+		output.Cancel(stderr, reasonUnrecognizedLogin)
+
+		return false
 	}
 
 	loaded, ok := decideLoadFiles(args, env, realAWS, stderr, envLevel, inv)

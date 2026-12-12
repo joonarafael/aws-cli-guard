@@ -134,7 +134,7 @@ Update `go.mod`, `GO_VERSION` in [ci.yml](.github/workflows/ci.yml) and [release
 
 1. Read AWS CLI changelog since the current ceiling.
 2. Start from the open `aws-cli-ceiling` issue; it lists global-option changes in `awscli/data/cli.json`.
-3. Update [internal/invocation/globals.go](internal/invocation/globals.go) and constants in [internal/cliversion/version.go](internal/cliversion/version.go).
+3. Update [internal/invocation/globals.go](internal/invocation/globals.go), the login forms in [internal/invocation/login.go](internal/invocation/login.go), and constants in [internal/cliversion/version.go](internal/cliversion/version.go). `--remote` and `--redirect-port` are `aws login` command options. The `cli.json` global diff does not list them.
 4. Add tests.
 5. Update ceiling in [README.md](README.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and this file when it names the ceiling (for example the 2.43.7 note under CI scope).
 6. Add a [FINDINGS.md](docs/FINDINGS.md) entry when behavior shifts.

@@ -10,7 +10,7 @@ func TestParseCLIErrorFormatPreservesCredentialExport(t *testing.T) {
 
 	args := []string{
 		awsBin,
-		"--cli-error-format",
+		optCLIErrorFormat,
 		"json",
 		configureCmd,
 		operationExportCreds,
@@ -33,7 +33,7 @@ func TestParseCLIErrorFormatPreservesCredentialExport(t *testing.T) {
 func TestParseCLIErrorFormatInvalidChoice(t *testing.T) {
 	t.Parallel()
 
-	got := invocation.Parse([]string{awsBin, "--cli-error-format", "bogus", "s3", "ls"})
+	got := invocation.Parse([]string{awsBin, optCLIErrorFormat, "bogus", "s3", "ls"})
 	if got.OK {
 		t.Fatal("Parse() OK = true, want false")
 	}
@@ -46,7 +46,7 @@ func TestParseCLIErrorFormatInvalidChoice(t *testing.T) {
 func TestParseOutputOff(t *testing.T) {
 	t.Parallel()
 
-	got := invocation.Parse([]string{awsBin, "--output", "off", "s3", "ls"})
+	got := invocation.Parse([]string{awsBin, optOutput, "off", "s3", "ls"})
 	if !got.OK {
 		t.Fatalf("Parse() OK = false, reason %q", got.Reason)
 	}

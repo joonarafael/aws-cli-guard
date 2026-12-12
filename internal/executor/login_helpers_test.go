@@ -8,8 +8,9 @@ import (
 )
 
 const (
-	execSSOCommand = "sso"
-	execLoginOp    = "login"
+	execSSOCommand       = "sso"
+	execLoginOp          = "login"
+	execRedirectPortFlag = "--redirect-port"
 )
 
 func assertSSOLoginRecordedArgs(t *testing.T, args []string) {
@@ -26,6 +27,24 @@ func assertSSOLoginRecordedArgs(t *testing.T, args []string) {
 
 	if !strings.Contains(joined, "--profile") || !strings.Contains(joined, "default") {
 		t.Fatalf("recorded argv missing profile: %v", args)
+	}
+}
+
+func assertConsoleLoginRecordedArgs(t *testing.T, args []string) {
+	t.Helper()
+
+	want := []string{
+		execLoginOp,
+		"--remote",
+		execRedirectPortFlag,
+		"8400",
+		"--profile",
+		"default",
+		"--output",
+		"off",
+	}
+	if strings.Join(args[1:], " ") != strings.Join(want, " ") {
+		t.Fatalf("recorded argv = %v", args)
 	}
 }
 
