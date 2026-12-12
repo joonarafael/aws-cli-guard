@@ -42,6 +42,7 @@ func Dispatch(
 	)
 }
 
+//nolint:funlen // one case per aws-guard command.
 func routeCommand(
 	args []string,
 	env []string,
@@ -78,6 +79,8 @@ func routeCommand(
 		return runInstall(args, env, stdout, stderr)
 	case upgradeCommand:
 		return runUpgrade(args, env, stdout, stderr)
+	case uninstallCommand:
+		return runUninstall(args, env, stdout, stderr, confirm)
 	case offCommand:
 		return runOff(args, env, stdout, stderr, confirm, session.CaptureControllingTTY)
 	case onCommand:
