@@ -75,16 +75,19 @@ flowchart TB
 1. Reconcile verbose level from env + settings (after settings load).
 2. **Parse invocation** — global options and command token ([internal/invocation](../internal/invocation)).
 3. **Recognized login** — `aws sso login`, and `aws login` whose other arguments are known globals, `--remote`, or `--redirect-port` with an integer, hand off immediately. Settings, policy, and grants are not loaded. Any other `aws login` shape cancels with exit 3 before those files are loaded, and the message does not include argv. `aws logout` and `aws signup` stay on the guarded path.
-4. **Policy file present** — missing `config.toml` cancels with init guidance.
-5. **Subject** — resolve named profile, environment credentials, or unresolved; warn on `default` profile.
-6. **Load** `settings.toml`, `config.toml`, `grants.json` — corrupt or unsupported versions cancel (**3**).
-7. **Caller context** — classify stdin; if `environment_markers` is on, scan catalog env vars; invalid stdin class cancels.
-8. **Session off** — unless caller is a recognized agent, honor `sessions.json` `off` for this session id + terminal binding → warn and allow (still runs update notice path).
-9. **Agent profile rules** — for recognized agents, evaluate `[agents]` actions before ordinary profile rules.
-10. **Credential export** — `configure export-credentials` and qualifying `configure get` use `[credential_export]`.
-11. **Profile + grant** — evaluate profile action; for `prompt`, require matching grant fingerprint and non-expired TTL.
-12. **Update handoff** — non-blocking read of `updates.json`; may spawn detached `Setsid` helper when auto-update is on.
-13. **Allow** — return to executor for exec.
+4. **Update form** — when the parsed command is `update` and the argv is not `aws update` plus known globals only, cancel with exit 3 before policy load. The message does not include argv. `--skip-signature-verification` is not a global, so that argv cancels here. A failed parse stays on the existing cancellation path.
+5. **Signature skip** — a recognized form cancels before policy load when `AWS_CLI_INSTALL_SKIP_SIGNATURE_VERIFICATION` is `true` in any letter case. The message does not include the value. At the verified ceiling that spelling is the only one the CLI treats as skipping installer signature verification.
+6. **Policy file present** — missing `config.toml` cancels with init guidance.
+7. **Subject** — resolve named profile, environment credentials, or unresolved. Warn on the `default` profile. A recognized `aws update` skips that warning.
+8. **Load** `settings.toml`, `config.toml`, `grants.json` — corrupt or unsupported versions cancel (**3**).
+9. **Caller context** — classify stdin; if `environment_markers` is on, scan catalog env vars; invalid stdin class cancels.
+10. **Session off** — unless caller is a recognized agent, honor `sessions.json` `off` for this session id + terminal binding → warn and allow (still runs the wrapper release-check path).
+11. **Agent profile rules** — for recognized agents, evaluate `[agents]` actions before ordinary profile rules. A `deny` for the resolved profile still refuses a recognized `aws update`.
+12. **CLI update** — a recognized `aws update` with a resolved subject uses `[cli_update]`. `allow` execs without a profile grant. `prompt` and `deny` cancel. An unresolved subject cancels.
+13. **Credential export** — `configure export-credentials` and qualifying `configure get` use `[credential_export]`.
+14. **Profile + grant** — evaluate profile action; for `prompt`, require matching grant fingerprint and non-expired TTL.
+15. **Wrapper release check** — non-blocking read of `updates.json`; may spawn detached `Setsid` helper when auto-update is on. This is the wrapper's own release check in [internal/update](../internal/update).
+16. **Allow** — return to executor for exec.
 
 ```mermaid
 flowchart TD
@@ -95,13 +98,15 @@ flowchart TD
     cliVer -->|supported/newer| decide[gate.Decide]
     decide --> login{recognized login?}
     login -->|yes| allowLogin[allow]
-    login -->|no| loadState[settings policy grants]
+    login -->|no| updateForm{update form?}
+    updateForm -->|cancel| cancel[exit 3]
+    updateForm -->|continue| loadState[settings policy grants]
     loadState --> agentCtx[stdin and markers]
     agentCtx --> sessOff{session off?}
     sessOff -->|yes not agent| allowOff[allow]
-    sessOff -->|no| rules[agent export profile grant]
-    rules -->|deny| cancel[exit 3]
-    rules -->|allow| updates[update notice]
+    sessOff -->|no| rules[agent cli_update export profile grant]
+    rules -->|deny| cancel
+    rules -->|allow| updates[wrapper release check]
     updates --> exec[Exec real AWS]
     allowLogin --> exec
     allowOff --> exec
@@ -112,13 +117,13 @@ flowchart TD
 ### Subjects
 
 - **Named profile** — from `--profile`, config default, or implied by command.
-- **`default`** — explicit or implicit default profile; stderr warning on each guarded use.
+- **`default`** — explicit or implicit default profile. Each guarded use warns on stderr. A recognized `aws update` skips that warning.
 - **Environment credentials** — access key env vars without a profile name.
 - **Unresolved** — cannot determine subject; fail closed.
 
 ### Precedence (simplified)
 
-Login handoff bypasses all policy. An unrecognized `aws login` shape cancels before policy load. Session off bypasses policy for non-agents. Recognized agents consult `[agents]` before normal profile rules. Credential-export commands use `[credential_export]` before profile rules. Grants satisfy `prompt` only when fingerprint matches.
+Login handoff bypasses all policy. An unrecognized `aws login` shape cancels before policy load. An unrecognized `aws update` shape cancels before policy load. The signature-skip environment value `true` cancels a recognized `aws update` before policy load. Session off bypasses policy for non-agents, including a recognized `aws update`. Recognized agents consult `[agents]` before `[cli_update]` and before normal profile rules. A recognized `aws update` with a resolved subject uses `[cli_update]` in place of the profile grant. `prompt` on `[cli_update]` does not consult grants. Credential-export commands use `[credential_export]` before profile rules. Grants satisfy profile `prompt` only when fingerprint matches.
 
 ### Credential export commands
 
@@ -128,6 +133,22 @@ Treated as printing access keys:
 - `aws configure get` with no args, one arg that names a secret field, or more than one arg
 
 Policy key: `[credential_export] action` defaulting to restrictive in generated policy.
+
+### CLI update
+
+`aws update` replaces the installed AWS CLI by downloading and running AWS's install script. It is not an AWS API call.
+
+A recognized form is the command `update` plus known global options only, in any position. `--help` is one of those globals. Any other argument, including a positional such as `help` and the command option `--skip-signature-verification`, cancels with exit 3 before policy load. The message does not include argv. A failed parse keeps the existing cancellation path.
+
+On a recognized form, `AWS_CLI_INSTALL_SKIP_SIGNATURE_VERIFICATION` cancels before policy load when its value is `true` in any letter case. At the verified ceiling, that is the only value the CLI treats as skipping installer signature verification. `1` and `yes` do not. The check does not print the value. Session off does not bypass this cancel.
+
+A recognized form then follows the normal load path. There is no default-profile warning, because the command does not use that profile. `[cli_update] action = "allow"` execs the real CLI and does not require a profile grant. `prompt` and `deny` both cancel. A grant does not satisfy `prompt`. An unresolved subject cancels. A recognized agent whose rule for the resolved profile is `deny` still loses before `[cli_update]`.
+
+`aws help update` is the help command, so it stays on the profile path.
+
+The updater download at this ceiling builds its own HTTP session, so CLI TLS globals such as `--no-verify-ssl` do not change that download. Those globals stay on the recognized-form allowlist. Raising the ceiling has to recheck the download and `ensure_boolean`.
+
+Policy key: `[cli_update] action`, `prompt` in generated policy. On versions 1–4 the section is absent and the effective action is `prompt`. A `[cli_update]` key on those versions is invalid.
 
 ## Grants
 
@@ -184,8 +205,9 @@ Writes use private permissions, refuse symlinks on target paths, advisory locks 
 | 2 | `[environment]` action |
 | 3 | `[agents.detection] environment_markers` |
 | 4 | `[agents]` default and per-profile actions when markers on |
+| 5 | `[cli_update]` action |
 
-`aws-guard init` and `aws-guard recover policy` write **version 4**, the schema `aws-guard migrate` treats as current. That default sets `[defaults]`, `[environment]`, and `[credential_export]` to `prompt` and does not include `[agents]`. Versions 1–3 still load. Migrate rewrites them to version 4 and leaves a version 4 file unchanged.
+`aws-guard init` and `aws-guard recover policy` write **version 5**, the schema `aws-guard migrate` treats as current. That default sets `[defaults]`, `[environment]`, `[credential_export]`, and `[cli_update]` to `prompt` and does not include `[agents]`. Versions 1–4 still load. A `[cli_update]` key on versions 1–4 is invalid. When the section is absent, the effective action is `prompt`. Migrate rewrites versions 1–4 to version 5, adds `[cli_update]` as `prompt`, and leaves a version 5 file unchanged. It does not enable agent detection.
 
 ### `grants.json`
 
@@ -236,7 +258,7 @@ Last check result and user notice state for auto-update.
 | `shell bash\|zsh` | No | home | startup file block |
 | `help`, `version` | No | embedded version | — |
 
-`policy explain <profile>` prints the ordinary rule for that profile name. `action` and `basis` are that rule. `precedence` repeats the basis name. `grant` is `required` when the ordinary action is `prompt`, and `not used` otherwise. Optional `approval_ttl` is unchanged. `credential_export` stays the file-level action. Explain does not read `grants.json` and does not classify the current process. Identity lines come from the AWS config fingerprint when that read succeeds.
+`policy explain <profile>` prints the ordinary rule for that profile name. `action` and `basis` are that rule. `precedence` repeats the basis name. `grant` is `required` when the ordinary action is `prompt`, and `not used` otherwise. Optional `approval_ttl` is unchanged. `credential_export` and `cli_update` stay file-level actions. `cli_update` prints the effective action, which is `prompt` when the section is absent. Explain does not read `grants.json` and does not classify the current process. Identity lines come from the AWS config fingerprint when that read succeeds.
 
 When `[agents.detection]` was present on load, explain prints `environment_markers` as `true` or `false`. When a recognized caller would use an `[agents]` rule for this profile, explain also prints `agent_action`, `agent_basis`, `agent_precedence`, and `agent_grant`. `agent_precedence` repeats that agent basis name. `agent_grant` follows `agent_action` the same way `grant` follows `action`. A loaded policy includes `[agents]` actions only when `environment_markers` is true, so those agent lines appear together with `environment_markers: true`.
 
@@ -335,7 +357,7 @@ CI runs `make test` and `make build` on `macos-15` (arm64). The Linux job still 
 
 Never run an untagged `go test ./...` against your real home directory.
 
-## Policy file sections (version 4)
+## Policy file sections (version 5)
 
 `[defaults]` sets default `action` and `approval_ttl` for profiles without overrides.
 
@@ -344,6 +366,8 @@ Never run an untagged `go test ./...` against your real home directory.
 `[environment]` applies when the subject is environment credentials (access key env vars).
 
 `[credential_export]` applies to configure export/get commands that would print keys.
+
+`[cli_update]` applies to a recognized `aws update`. `allow` runs it without a profile grant. `prompt` and `deny` refuse. `prompt` does not use a grant.
 
 `[agents.detection]` holds `environment_markers` (boolean). When false or absent, built-in markers are not consulted.
 
@@ -355,7 +379,7 @@ Unknown keys at a given schema version fail validation with a field path in the 
 
 `aws-guard recover <target>` moves the live file aside (`*.recover.*` pattern) and writes init-safe defaults after terminal confirmation. Targets: `policy`, `grants`, `settings`, `cache` (rebuild directory), `sessions`.
 
-`aws-guard migrate` copies aside (`*.migrated.*`) then rewrites policy versions 1–3 to version 4 and grants version 1 to version 2 when needed. It does not enable agent detection or add keys the user never set. A policy file this binary just created is already version 4, so migrate does not copy it aside. The live `aws` path never calls migrate.
+`aws-guard migrate` copies aside (`*.migrated.*`) then rewrites policy versions 1–4 to version 5 and grants version 1 to version 2 when needed. The policy rewrite adds `[cli_update]` as `prompt`. It does not enable agent detection or add agent keys the user never set. A policy file this binary just created is already version 5, so migrate does not copy it aside. The live `aws` path never calls migrate.
 
 ## Verbose decision block
 

@@ -21,6 +21,7 @@ func decideAfterLoads(
 	realAWS string,
 	level settings.Level,
 	stderr io.Writer,
+	recognizedUpdate bool,
 ) bool {
 	caller, ok := observeCaller(env, pol, stderr)
 	if !ok {
@@ -41,7 +42,39 @@ func decideAfterLoads(
 		return permit
 	}
 
-	return applyProfileRules(inv, subj, pol, grantList, env, realAWS, level, caller, stderr)
+	if recognizedUpdate {
+		return decideRecognizedUpdate(inv, subj, pol, env, realAWS, level, caller, stderr)
+	}
+
+	return applyProfileRules(
+		inv,
+		subj,
+		pol,
+		grantList,
+		env,
+		realAWS,
+		level,
+		caller,
+		stderr,
+	)
+}
+
+func decideRecognizedUpdate(
+	inv invocation.Invocation,
+	subj subject.Subject,
+	pol policy.Policy,
+	env []string,
+	realAWS string,
+	level settings.Level,
+	caller agent.Context,
+	stderr io.Writer,
+) bool {
+	decision := policy.EvaluateForCaller(pol, subj, caller.Recognized())
+	if policy.IsAgentBasis(decision.Basis) && decision.Action == policy.ActionDeny {
+		return refuseAgentProfile(stderr, env, inv, subj, pol, level, caller, realAWS, decision)
+	}
+
+	return applyCLIUpdate(inv, subj, pol, env, realAWS, level, caller, stderr)
 }
 
 func trySessionOffHandoff(

@@ -14,6 +14,7 @@ func validatePolicy(path string, doc document) (Policy, error) {
 		EnvironmentAction:     ActionPrompt,
 		HasEnvironmentAction:  false,
 		CredentialExport:      ActionPrompt,
+		CLIUpdate:             ActionPrompt,
 		EnvironmentMarkers:    false,
 		HasEnvironmentMarkers: false,
 		Profiles:              map[string]Profile{},
@@ -36,6 +37,13 @@ func validatePolicy(path string, doc document) (Policy, error) {
 
 	out.CredentialExport = exportAction
 
+	cliUpdateAction, cliErr := resolveCLIUpdate(doc.Version, doc.CLIUpdate)
+	if cliErr != nil {
+		return Policy{}, cliErr
+	}
+
+	out.CLIUpdate = cliUpdateAction
+
 	envErr := resolveEnvironment(doc.Version, doc.Environment, &out)
 	if envErr != nil {
 		return Policy{}, envErr
@@ -46,23 +54,32 @@ func validatePolicy(path string, doc document) (Policy, error) {
 		return Policy{}, agentsErr
 	}
 
-	for name, prof := range doc.Profiles {
+	profErr := validateProfileSections(doc.Profiles, &out)
+	if profErr != nil {
+		return Policy{}, profErr
+	}
+
+	return out, nil
+}
+
+func validateProfileSections(profiles map[string]profileDocument, out *Policy) error {
+	for name, prof := range profiles {
 		keyPrefix := "profiles." + name
 
 		nameErr := validateProfileName(name, keyPrefix)
 		if nameErr != nil {
-			return Policy{}, nameErr
+			return nameErr
 		}
 
 		profileOut, profErr := validateProfile(prof, keyPrefix)
 		if profErr != nil {
-			return Policy{}, profErr
+			return profErr
 		}
 
 		out.Profiles[name] = profileOut
 	}
 
-	return out, nil
+	return nil
 }
 
 func resolveDefaults(sec *defaultsDocument) (Action, error) {
@@ -87,6 +104,22 @@ func resolveCredentialExport(sec *credentialExportDocument) (Action, error) {
 	}
 
 	return parseAction(*sec.Action, "credential_export.action")
+}
+
+func resolveCLIUpdate(fileVersion int, sec *cliUpdateDocument) (Action, error) {
+	if sec == nil {
+		return ActionPrompt, nil
+	}
+
+	if fileVersion < readVersionCLIUpdate {
+		return "", newError(KindInvalid, "", "cli_update", 0, 0, nil)
+	}
+
+	if sec.Action == nil {
+		return "", newError(KindInvalid, "", "cli_update.action", 0, 0, nil)
+	}
+
+	return parseAction(*sec.Action, "cli_update.action")
 }
 
 func resolveEnvironment(fileVersion int, sec *environmentDocument, out *Policy) error {

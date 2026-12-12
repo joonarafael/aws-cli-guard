@@ -12,6 +12,7 @@ const (
 	ReasonPresentFail   = "the policy file could not be checked"
 	ReasonExportRefused = "commands that print access keys are refused until " +
 		"credential_export action is allow"
+	ReasonCLIUpdateRefused = "aws update is refused until cli_update action is allow"
 )
 
 // PresentReason maps a Present error to a fixed, secret-safe cancellation reason.

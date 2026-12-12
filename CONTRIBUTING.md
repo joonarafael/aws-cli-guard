@@ -134,7 +134,7 @@ Update `go.mod`, `GO_VERSION` in [ci.yml](.github/workflows/ci.yml) and [release
 
 1. Read AWS CLI changelog since the current ceiling.
 2. Start from the open `aws-cli-ceiling` issue; it lists global-option changes in `awscli/data/cli.json`.
-3. Update [internal/invocation/globals.go](internal/invocation/globals.go), the login forms in [internal/invocation/login.go](internal/invocation/login.go), and constants in [internal/cliversion/version.go](internal/cliversion/version.go). `--remote` and `--redirect-port` are `aws login` command options. The `cli.json` global diff does not list them.
+3. Update [internal/invocation/globals.go](internal/invocation/globals.go), the login forms in [internal/invocation/login.go](internal/invocation/login.go), the `aws update` form in [internal/invocation/update.go](internal/invocation/update.go) and [internal/invocation/update_form.go](internal/invocation/update_form.go), the signature-skip check in [internal/invocation/update_env.go](internal/invocation/update_env.go), and constants in [internal/cliversion/version.go](internal/cliversion/version.go). `--remote` and `--redirect-port` are `aws login` command options. `--skip-signature-verification` is an `aws update` command option. The `cli.json` global diff does not list them. Recheck botocore `ensure_boolean` for `AWS_CLI_INSTALL_SKIP_SIGNATURE_VERIFICATION`, and recheck that the updater download still ignores CLI TLS globals.
 4. Add tests.
 5. Update ceiling in [README.md](README.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and this file when it names the ceiling (for example the 2.43.7 note under CI scope).
 6. Add a [FINDINGS.md](docs/FINDINGS.md) entry when behavior shifts.

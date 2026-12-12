@@ -92,6 +92,14 @@ Commands that print long-term access keys are a separate policy class. Default p
 
 Recognized `aws sso login` and `aws login` invocations are handed to the real CLI without policy so users can refresh sessions. `aws login` is recognized when every other argument is a known global, the flag `--remote`, or `--redirect-port` with an integer value. A port outside the CLI's accepted range is still handed off. Any other `aws login` shape cancels with exit 3. `aws logout` and `aws signup` follow normal guarded evaluation. Details are in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+### CLI update
+
+`aws update` replaces the local AWS CLI installation. It is not an AWS API call. A recognized form is `aws update` plus known global options only. That form follows `[cli_update]` after the usual policy load. `allow` runs the real CLI without a profile grant. `prompt` and `deny` both refuse, and a profile grant does not satisfy `prompt`. Init writes `prompt`.
+
+Any other `aws update` shape cancels with exit 3 before policy load. `--skip-signature-verification` is one of those shapes. When `AWS_CLI_INSTALL_SKIP_SIGNATURE_VERIFICATION` is the case-insensitive string `true`, the recognized form also cancels before policy load. At the verified ceiling, that is the only value the CLI treats as skipping verification.
+
+An unresolved credential subject still cancels. A recognized agent denied for the resolved profile still loses before `[cli_update]`. Details are in [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ## Principles
 
 ### Fail closed

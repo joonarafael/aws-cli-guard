@@ -105,7 +105,7 @@ func classifyLoginHandoffOptionCases() []classifyLoginCase {
 				optCLIErrorFormat, "yaml",
 				loginOp,
 				"--region", "us-east-1",
-				"--help",
+				optHelp,
 				optRemote,
 				optRedirectPort, "8400",
 			},
@@ -138,7 +138,7 @@ func classifyLoginAmbiguousCases() []classifyLoginCase {
 	return []classifyLoginCase{
 		{
 			name: "positional help",
-			args: []string{awsBin, loginOp, "help"},
+			args: []string{awsBin, loginOp, helpWord},
 			want: invocation.LoginAmbiguous,
 		},
 		{

@@ -118,7 +118,10 @@ func writePolicyMigrateLines(stdout io.Writer, preVersion int, result policy.Mig
 	}
 
 	if preVersion >= policy.MigrateTargetVersion() {
-		output.Detail(stdout, "policy: already version 4")
+		output.Detail(
+			stdout,
+			fmt.Sprintf("policy: already version %d", policy.MigrateTargetVersion()),
+		)
 	}
 }
 

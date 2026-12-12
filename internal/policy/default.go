@@ -11,7 +11,7 @@ import (
 
 // DefaultFileBody is the init and recover default for config.toml.
 // It is the schema version migrate treats as current, and it does not set agent detection.
-const DefaultFileBody = `version = 4
+const DefaultFileBody = `version = 5
 
 [defaults]
 action = "prompt"
@@ -20,6 +20,9 @@ action = "prompt"
 action = "prompt"
 
 [credential_export]
+action = "prompt"
+
+[cli_update]
 action = "prompt"
 `
 

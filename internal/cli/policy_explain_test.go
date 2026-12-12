@@ -43,6 +43,7 @@ action = "allow"
 	assertStdoutContains(t, out, "aws-cli-guard: precedence: profile\n")
 	assertStdoutContains(t, out, "aws-cli-guard: grant: not used\n")
 	assertStdoutContains(t, out, "aws-cli-guard: credential_export: prompt\n")
+	assertStdoutContains(t, out, "aws-cli-guard: cli_update: prompt\n")
 	assertStdoutNotContains(t, out, "environment_markers:")
 	assertStdoutNotContains(t, out, "agent_precedence:")
 	assertStdoutNotContains(t, out, "agent_grant:")

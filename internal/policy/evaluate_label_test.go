@@ -18,6 +18,7 @@ func TestBasisLabel(t *testing.T) {
 		{policy.BasisEnvironment, "environment"},
 		{policy.BasisAgentProfile, policy.BasisAgentProfile.Label()},
 		{policy.BasisAgentDefault, policy.BasisAgentDefault.Label()},
+		{policy.BasisCLIUpdate, "cli_update"},
 		{policy.Basis(0), ""},
 	}
 
