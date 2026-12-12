@@ -40,8 +40,12 @@ action = "allow"
 	out := stdout.String()
 	assertStdoutContains(t, out, "aws-cli-guard: action: allow\n")
 	assertStdoutContains(t, out, "aws-cli-guard: basis: profile\n")
+	assertStdoutContains(t, out, "aws-cli-guard: precedence: profile\n")
 	assertStdoutContains(t, out, "aws-cli-guard: grant: not used\n")
 	assertStdoutContains(t, out, "aws-cli-guard: credential_export: prompt\n")
+	assertStdoutNotContains(t, out, "environment_markers:")
+	assertStdoutNotContains(t, out, "agent_precedence:")
+	assertStdoutNotContains(t, out, "agent_grant:")
 }
 
 func TestRunPolicyExplainDefaultsForUnknownProfile(t *testing.T) {
@@ -73,6 +77,7 @@ action = "allow"
 	out := stdout.String()
 	assertStdoutContains(t, out, "aws-cli-guard: action: deny\n")
 	assertStdoutContains(t, out, "aws-cli-guard: basis: defaults\n")
+	assertStdoutContains(t, out, "aws-cli-guard: precedence: defaults\n")
 	assertStdoutContains(t, out, "aws-cli-guard: grant: not used\n")
 }
 
