@@ -23,6 +23,7 @@ func emptySource() grants.Source {
 		SSOStartURL:       "",
 		SSORegion:         "",
 		ExternalID:        "",
+		LoginSession:      "",
 		Chain:             nil,
 	}
 }

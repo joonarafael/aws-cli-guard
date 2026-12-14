@@ -152,6 +152,7 @@ func encodeSourceFrom(src Source) encodeSource {
 		SSOStartURL:       src.SSOStartURL,
 		SSORegion:         src.SSORegion,
 		ExternalID:        src.ExternalID,
+		LoginSession:      src.LoginSession,
 		Chain:             make([]encodeHop, len(src.Chain)),
 	}
 

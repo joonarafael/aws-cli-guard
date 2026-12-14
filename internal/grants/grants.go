@@ -20,7 +20,7 @@ type Grant struct {
 	Source  Source
 }
 
-// ChainHop is one upstream profile snapshot in a version 2 source fingerprint.
+// ChainHop is one upstream profile snapshot in a source fingerprint.
 type ChainHop struct {
 	Profile           string
 	AccountID         string
@@ -34,6 +34,7 @@ type ChainHop struct {
 	SSOStartURL       string
 	SSORegion         string
 	ExternalID        string
+	LoginSession      string
 }
 
 // Source holds the credential-source fingerprint stored with a grant.
@@ -49,6 +50,7 @@ type Source struct {
 	SSOStartURL       string
 	SSORegion         string
 	ExternalID        string
+	LoginSession      string
 	Chain             []ChainHop
 }
 
@@ -66,5 +68,6 @@ func emptyChainHop(profile string) ChainHop {
 		SSOStartURL:       "",
 		SSORegion:         "",
 		ExternalID:        "",
+		LoginSession:      "",
 	}
 }

@@ -12,5 +12,6 @@ const (
 	sourceKeySSOStartURL       = "sso_start_url"
 	sourceKeySSORegion         = "sso_region"
 	sourceKeyExternalID        = "external_id"
+	sourceKeyLoginSession      = "login_session"
 	sourceKeyChain             = "chain"
 )

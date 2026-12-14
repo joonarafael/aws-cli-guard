@@ -104,7 +104,7 @@ func TestLoadMissingFileEmptyList(t *testing.T) {
 		t.Fatalf("len(Grants) = %d", len(got.Grants))
 	}
 
-	if got.Version != 2 {
+	if got.Version != 3 {
 		t.Fatalf("Version = %d", got.Version)
 	}
 

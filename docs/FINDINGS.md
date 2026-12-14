@@ -96,11 +96,13 @@ Found: Globals with values added in AWS CLI 2.32–2.40 (`--cli-error-format`, `
 
 Why it mattered: `configure get` and login flows could be misidentified, skipping or misapplying policy.
 
-What we do now: Parser table through ceiling 2.43.7; login/login_session handling tracked for future issues.
+What we do now: Parser table through ceiling 2.43.7. Recognized `aws login` hands off. Grants schema v3 stores `login_session` on the source and on each chain hop.
 
 Follow-up (2026-12-12): Recognized `aws login` hands off. An unrecognized `aws login` shape cancels. `login_session` fingerprints are unchanged. See F-25.
 
-Where: [internal/invocation/globals.go](../internal/invocation/globals.go)
+Follow-up (2026-12-14): Versions 1 and 2 still load and reject a `login_session` key. A loaded older grant treats the value as empty, so a profile or chain hop with `login_session` set stops matching until `aws-guard allow`. Migrate rewrites versions 1 and 2 to version 3 and stores an empty `login_session`, leaving the rest of each stored fingerprint unchanged.
+
+Where: [internal/invocation/globals.go](../internal/invocation/globals.go), [internal/grants](../internal/grants/)
 
 ## F-09: Darwin terminal check on /dev/null returns ENODEV
 

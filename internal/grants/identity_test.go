@@ -101,6 +101,7 @@ func identitySource() grants.Source {
 		SSOStartURL:       "",
 		SSORegion:         "",
 		ExternalID:        "",
+		LoginSession:      "",
 		Chain:             nil,
 	}
 }

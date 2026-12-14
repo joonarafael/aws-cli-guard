@@ -114,7 +114,7 @@ action = "prompt"
 		t.Fatalf("stdout: %q", out)
 	}
 
-	if !strings.Contains(out, "grants: rewrote version 1 to version 2") {
+	if !strings.Contains(out, "grants: rewrote version 1 to version 3") {
 		t.Fatalf("stdout: %q", out)
 	}
 }

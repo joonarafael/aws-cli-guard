@@ -16,6 +16,7 @@ type ResolvedHop struct {
 	SSOStartURL       string
 	SSORegion         string
 	ExternalID        string
+	LoginSession      string
 }
 
 // ResolvedSource is the credential-source snapshot for one named profile.
@@ -31,6 +32,7 @@ type ResolvedSource struct {
 	SSOStartURL       string
 	SSORegion         string
 	ExternalID        string
+	LoginSession      string
 	Chain             []ResolvedHop
 }
 
@@ -130,6 +132,7 @@ func sectionSnapshot(cfg Config, sec Section) (ResolvedSource, error) {
 	out.SSOStartURL = ssoStartURL
 	out.SSORegion = ssoRegion
 	out.ExternalID = setting(sec, "external_id")
+	out.LoginSession = setting(sec, "login_session")
 
 	return out, nil
 }
@@ -170,6 +173,7 @@ func hopToResolvedHop(profile string, snap ResolvedSource) ResolvedHop {
 		SSOStartURL:       snap.SSOStartURL,
 		SSORegion:         snap.SSORegion,
 		ExternalID:        snap.ExternalID,
+		LoginSession:      snap.LoginSession,
 	}
 }
 

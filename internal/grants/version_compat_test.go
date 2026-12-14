@@ -132,7 +132,7 @@ func TestCurrentVersion1GrantFailsWhenChainAppears(t *testing.T) {
 	}
 }
 
-func TestUpdateRewritesFileVersion2PreservesOtherGrant(t *testing.T) {
+func TestUpdateRewritesCurrentVersionPreservesOtherGrant(t *testing.T) {
 	t.Parallel()
 
 	env := stateDirEnv(t)
@@ -155,6 +155,7 @@ func TestUpdateRewritesFileVersion2PreservesOtherGrant(t *testing.T) {
 			SSOStartURL:       "",
 			SSORegion:         "",
 			ExternalID:        "",
+			LoginSession:      "",
 		},
 	}
 
@@ -177,7 +178,7 @@ func TestUpdateRewritesFileVersion2PreservesOtherGrant(t *testing.T) {
 		t.Fatalf("Load: %v", err)
 	}
 
-	if got.Version != 2 || len(got.Grants) != 2 {
+	if got.Version != 3 || len(got.Grants) != 2 {
 		t.Fatalf("file: %+v", got)
 	}
 

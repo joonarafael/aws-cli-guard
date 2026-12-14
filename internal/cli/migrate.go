@@ -140,7 +140,10 @@ func writeGrantsMigrateLines(stdout io.Writer, result grants.MigrateResult) {
 		return
 	}
 
-	output.Detail(stdout, "grants: already version 2")
+	output.Detail(
+		stdout,
+		fmt.Sprintf("grants: already version %d", grants.MigrateTargetVersion()),
+	)
 }
 
 func cancelGrantsPresent(stderr io.Writer, err error) {

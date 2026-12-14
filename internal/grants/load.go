@@ -10,12 +10,14 @@ import (
 )
 
 const (
-	maxFileSize  = 1 << 20
-	writeVersion = 2
+	maxFileSize             = 1 << 20
+	readVersionChain        = 2
+	readVersionLoginSession = 3
+	writeVersion            = readVersionLoginSession
 )
 
 func supportedGrantVersions() []int {
-	return []int{1, writeVersion}
+	return []int{1, readVersionChain, writeVersion}
 }
 
 // Load reads and validates the grants file from env.

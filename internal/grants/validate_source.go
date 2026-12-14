@@ -10,6 +10,13 @@ func validateSource(src sourceDocument, keyPrefix string, fileVersion int) (Sour
 		return Source{}, err
 	}
 
+	if fileVersion < readVersionLoginSession {
+		loginKey := presentLoginSessionKey(src, keyPrefix)
+		if loginKey != "" {
+			return Source{}, newError(KindInvalid, "", loginKey, 0, 0, nil)
+		}
+	}
+
 	if fileVersion == 1 {
 		if sourceHasV2Fields(src) {
 			key := firstPresentV2Key(src)
@@ -20,7 +27,16 @@ func validateSource(src sourceDocument, keyPrefix string, fileVersion int) (Sour
 		return out, nil
 	}
 
-	return validateSourceV2(src, keyPrefix, out)
+	out, err = validateSourceV2(src, keyPrefix, out)
+	if err != nil {
+		return Source{}, err
+	}
+
+	if fileVersion < readVersionLoginSession {
+		return out, nil
+	}
+
+	return setLoginSession(src, keyPrefix, out)
 }
 
 func validateSourceBase(src sourceDocument, keyPrefix string) (Source, error) {
@@ -164,4 +180,57 @@ func validateSourceV2(src sourceDocument, keyPrefix string, out Source) (Source,
 	}
 
 	return out, nil
+}
+
+func presentLoginSessionKey(src sourceDocument, keyPrefix string) string {
+	if src.LoginSession != nil {
+		return keyPrefix + "." + sourceKeyLoginSession
+	}
+
+	if src.Chain == nil {
+		return ""
+	}
+
+	for i, hop := range *src.Chain {
+		if hop.LoginSession != nil {
+			return keyPrefix + ".chain." + strconv.Itoa(i) + "." + sourceKeyLoginSession
+		}
+	}
+
+	return ""
+}
+
+func setLoginSession(src sourceDocument, keyPrefix string, out Source) (Source, error) {
+	value, err := requiredLoginSession(src.LoginSession, keyPrefix+"."+sourceKeyLoginSession)
+	if err != nil {
+		return Source{}, err
+	}
+
+	out.LoginSession = value
+
+	for hopIndex, hop := range *src.Chain {
+		hopKey := keyPrefix + ".chain." + strconv.Itoa(hopIndex) + "." + sourceKeyLoginSession
+
+		hopValue, hopErr := requiredLoginSession(hop.LoginSession, hopKey)
+		if hopErr != nil {
+			return Source{}, hopErr
+		}
+
+		out.Chain[hopIndex].LoginSession = hopValue
+	}
+
+	return out, nil
+}
+
+func requiredLoginSession(value *string, key string) (string, error) {
+	if value == nil {
+		return "", newError(KindInvalid, "", key, 0, 0, nil)
+	}
+
+	err := validateNoControl(*value, key)
+	if err != nil {
+		return "", err
+	}
+
+	return *value, nil
 }

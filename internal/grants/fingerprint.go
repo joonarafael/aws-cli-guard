@@ -43,7 +43,8 @@ func sourceScalarsEqual(left, other Source) bool {
 		left.SSOSession == other.SSOSession &&
 		left.SSOStartURL == other.SSOStartURL &&
 		left.SSORegion == other.SSORegion &&
-		left.ExternalID == other.ExternalID
+		left.ExternalID == other.ExternalID &&
+		left.LoginSession == other.LoginSession
 }
 
 func (h ChainHop) equal(other ChainHop) bool {
@@ -58,7 +59,8 @@ func (h ChainHop) equal(other ChainHop) bool {
 		h.SSOSession == other.SSOSession &&
 		h.SSOStartURL == other.SSOStartURL &&
 		h.SSORegion == other.SSORegion &&
-		h.ExternalID == other.ExternalID
+		h.ExternalID == other.ExternalID &&
+		h.LoginSession == other.LoginSession
 }
 
 // Fingerprint reads the credential-source fingerprint for profile from AWS config.
@@ -106,6 +108,7 @@ func emptySource() Source {
 		SSOStartURL:       "",
 		SSORegion:         "",
 		ExternalID:        "",
+		LoginSession:      "",
 		Chain:             nil,
 	}
 }
@@ -123,6 +126,7 @@ func sourceFromResolved(res awsconfig.ResolvedSource) (Source, error) {
 		SSOStartURL:       res.SSOStartURL,
 		SSORegion:         res.SSORegion,
 		ExternalID:        res.ExternalID,
+		LoginSession:      res.LoginSession,
 		Chain:             make([]ChainHop, len(res.Chain)),
 	}
 
@@ -145,6 +149,7 @@ func sourceFromResolved(res awsconfig.ResolvedSource) (Source, error) {
 			SSOStartURL:       hop.SSOStartURL,
 			SSORegion:         hop.SSORegion,
 			ExternalID:        hop.ExternalID,
+			LoginSession:      hop.LoginSession,
 		}
 
 		err = validateHopFields(out.Chain[hopIndex], "source.chain."+strconv.Itoa(hopIndex))
@@ -173,6 +178,7 @@ func validateResolvedStrings(out Source) error {
 		{out.SSOStartURL, sourceKeySSOStartURL},
 		{out.SSORegion, sourceKeySSORegion},
 		{out.ExternalID, sourceKeyExternalID},
+		{out.LoginSession, sourceKeyLoginSession},
 	}
 
 	for _, item := range fields {
