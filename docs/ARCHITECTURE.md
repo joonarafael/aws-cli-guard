@@ -155,11 +155,11 @@ Policy key: `[cli_update] action`, `prompt` in generated policy. On versions 1�
 
 ## Grants
 
-Grants live in `grants.json` under the state directory. Each record has profile name, expiry, and a **source fingerprint** derived from AWS config/credentials files (account ids, role ARNs, SSO fields, chains).
+Grants live in `grants.json` under the state directory. Each record has profile name, expiry, and a **source fingerprint** derived from AWS config/credentials files (account ids, role ARNs, SSO fields, login session, chains).
 
 ### Chain resolution
 
-When resolving `source_profile`, `credential_source`, or `sso_session`, the walker follows at most **eight** hops, detects cycles, and includes `[sso-session]` metadata in v2 fingerprints. Version 1 grants load for compatibility; new writes use version 2 with required `chain` array.
+When resolving `source_profile`, `credential_source`, or `sso_session`, the walker follows at most **eight** hops, detects cycles, and includes `[sso-session]` metadata in fingerprints. Versions 1 and 2 load for compatibility. New writes use version 3, which requires `chain` and `login_session` on the source and on every hop. An empty `login_session` means the profile has no such key. Versions 1 and 2 reject the key. A loaded older grant treats the value as empty, so a profile or hop whose `login_session` is set stops matching until the user allows it again.
 
 ### Match statuses
 
@@ -218,8 +218,9 @@ Writes use private permissions, refuse symlinks on target paths, advisory locks 
 | --- | --- |
 | 1 | Fingerprint without required `chain` |
 | 2 | Required `source.chain` hop list |
+| 3 | Required `login_session` on `source` and each hop |
 
-New grants use version 2.
+New grants use version 3.
 
 ### `settings.toml` (schema 1)
 
@@ -382,7 +383,7 @@ Unknown keys at a given schema version fail validation with a field path in the 
 
 `aws-guard recover <target>` moves the live file aside (`*.recover.*` pattern) and writes init-safe defaults after terminal confirmation. Targets: `policy`, `grants`, `settings`, `cache` (rebuild directory), `sessions`.
 
-`aws-guard migrate` copies aside (`*.migrated.*`) then rewrites policy versions 1–4 to version 5 and grants version 1 to version 2 when needed. The policy rewrite adds `[cli_update]` as `prompt`. It does not enable agent detection or add agent keys the user never set. A policy file this binary just created is already version 5, so migrate does not copy it aside. The live `aws` path never calls migrate.
+`aws-guard migrate` copies aside (`*.migrated.*`) then rewrites policy versions 1–4 to version 5 and grants versions 1 and 2 to version 3 when needed. The policy rewrite adds `[cli_update]` as `prompt`. The grants rewrite stores an empty `login_session` and leaves the rest of each stored fingerprint unchanged. It does not enable agent detection or add agent keys the user never set. A policy file this binary just created is already version 5, so migrate does not copy it aside. The live `aws` path never calls migrate.
 
 ## Verbose decision block
 

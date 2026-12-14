@@ -154,6 +154,7 @@ func emptyAllowSource() grants.Source {
 		SSOStartURL:       "",
 		SSORegion:         "",
 		ExternalID:        "",
+		LoginSession:      "",
 		Chain:             nil,
 	}
 }

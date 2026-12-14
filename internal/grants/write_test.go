@@ -86,7 +86,7 @@ func TestReplaceNilEmptyFile(t *testing.T) {
 		t.Fatalf("ReadFile: %v", err)
 	}
 
-	if !bytes.Contains(data, []byte(`"version": 2`)) {
+	if !bytes.Contains(data, []byte(`"version": 3`)) {
 		t.Fatalf("body:\n%s", data)
 	}
 

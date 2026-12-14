@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -40,7 +41,7 @@ func TestMigrateVersion1PreservesSource(t *testing.T) {
 		t.Fatalf("Load: %v", err)
 	}
 
-	if got.Version != 2 || len(got.Grants) != 1 {
+	if got.Version != 3 || len(got.Grants) != 1 {
 		t.Fatalf("file: %+v", got)
 	}
 
@@ -49,17 +50,47 @@ func TestMigrateVersion1PreservesSource(t *testing.T) {
 		t.Fatalf("grant: %+v", grant)
 	}
 
-	if len(grant.Source.Chain) != 0 {
-		t.Fatal("expected empty chain without re-fingerprint")
+	if len(grant.Source.Chain) != 0 || grant.Source.LoginSession != "" {
+		t.Fatal("expected empty chain and login_session without re-fingerprint")
 	}
 }
 
-func TestMigrateVersion2NoOp(t *testing.T) {
+func TestMigrateVersion2RewritesToVersion3(t *testing.T) {
 	t.Parallel()
 
 	env := stateDirEnv(t)
 	body := `{
   "version": 2,
+  "grants": []
+}
+`
+	writeGrants(t, env, body)
+
+	result, err := grants.Migrate(env, time.Now())
+	if err != nil {
+		t.Fatalf("Migrate: %v", err)
+	}
+
+	if !result.Rewrote || result.FromVersion != 2 {
+		t.Fatalf("result: %+v", result)
+	}
+
+	got, err := grants.Load(env)
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+
+	if got.Version != 3 || len(got.Grants) != 0 {
+		t.Fatalf("file: %+v", got)
+	}
+}
+
+func TestMigrateVersion3NoOp(t *testing.T) {
+	t.Parallel()
+
+	env := stateDirEnv(t)
+	body := `{
+  "version": 3,
   "grants": []
 }
 `
@@ -86,7 +117,7 @@ func TestMigrateMissingFile(t *testing.T) {
 	}
 }
 
-func TestMigrateVersion1EncodesV2Keys(t *testing.T) {
+func TestMigrateVersion1EncodesCurrentKeys(t *testing.T) {
 	t.Parallel()
 
 	env := stateDirEnv(t)
@@ -111,11 +142,68 @@ func TestMigrateVersion1EncodesV2Keys(t *testing.T) {
 		t.Fatalf("Unmarshal: %v", err)
 	}
 
-	if doc.Version != 2 {
+	if doc.Version != 3 {
 		t.Fatalf("version = %d", doc.Version)
 	}
 
-	if !strings.Contains(string(raw), `"chain"`) {
-		t.Fatal("expected chain key in v2 output")
+	text := string(raw)
+	if !strings.Contains(text, `"chain"`) || !strings.Contains(text, `"login_session"`) {
+		t.Fatal("expected chain and login_session keys in version 3 output")
+	}
+}
+
+func TestMigrateVersion2StoresEmptyLoginSession(t *testing.T) {
+	t.Parallel()
+
+	home := t.TempDir()
+	env := []string{
+		"HOME=" + home,
+		"AWS_CLI_GUARD_STATE_DIR=" + filepath.Join(home, "state"),
+	}
+	writeAWSConfig(t, env, "[profile admin]\nlogin_session = "+fixtureLoginSession+"\n", "")
+	writeGrants(t, env, `{
+  "version": 2,
+  "grants": [{
+    "profile": "admin",
+    "expires": "2099-01-01T00:00:00Z",
+    "source": {
+      "account_id": "",
+      "role_arn": "`+fixtureRoleARN+`",
+      "sso_account_id": "",
+      "sso_role_name": "",
+      "credential_process": false,
+      "source_profile": "",
+      "credential_source": "",
+      "sso_session": "",
+      "sso_start_url": "",
+      "sso_region": "",
+      "external_id": "",
+      "chain": []
+    }
+  }]
+}
+`)
+
+	result, err := grants.Migrate(env, time.Now())
+	if err != nil {
+		t.Fatalf("Migrate: %v", err)
+	}
+
+	if !result.Rewrote || result.FromVersion != 2 {
+		t.Fatalf("result: %+v", result)
+	}
+
+	got, err := grants.Load(env)
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+
+	if got.Version != 3 || len(got.Grants) != 1 {
+		t.Fatalf("file: %+v", got)
+	}
+
+	grant := got.Grants[0]
+	if grant.Source.LoginSession != "" || grant.Source.RoleARN != fixtureRoleARN {
+		t.Fatalf("grant: %+v", grant)
 	}
 }

@@ -37,6 +37,7 @@ func grantTestSource() grants.Source {
 		SSOStartURL:       "",
 		SSORegion:         "",
 		ExternalID:        "",
+		LoginSession:      "",
 		Chain:             nil,
 	}
 }
@@ -54,6 +55,7 @@ func grantTestMismatchSource() grants.Source {
 		SSOStartURL:       "",
 		SSORegion:         "",
 		ExternalID:        "",
+		LoginSession:      "",
 		Chain:             nil,
 	}
 }
@@ -71,6 +73,7 @@ func emptyGrantSource() grants.Source {
 		SSOStartURL:       "",
 		SSORegion:         "",
 		ExternalID:        "",
+		LoginSession:      "",
 		Chain:             nil,
 	}
 }

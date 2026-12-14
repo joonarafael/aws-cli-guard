@@ -23,6 +23,7 @@ type sourceDocument struct {
 	SSOStartURL       *string        `json:"sso_start_url"`
 	SSORegion         *string        `json:"sso_region"`
 	ExternalID        *string        `json:"external_id"`
+	LoginSession      *string        `json:"login_session"`
 	Chain             *[]hopDocument `json:"chain"`
 }
 
@@ -39,6 +40,7 @@ type hopDocument struct {
 	SSOStartURL       *string `json:"sso_start_url"`
 	SSORegion         *string `json:"sso_region"`
 	ExternalID        *string `json:"external_id"`
+	LoginSession      *string `json:"login_session"`
 }
 
 type encodeDocument struct {
@@ -64,6 +66,7 @@ type encodeSource struct {
 	SSOStartURL       string      `json:"sso_start_url"`
 	SSORegion         string      `json:"sso_region"`
 	ExternalID        string      `json:"external_id"`
+	LoginSession      string      `json:"login_session"`
 	Chain             []encodeHop `json:"chain"`
 }
 
@@ -80,4 +83,5 @@ type encodeHop struct {
 	SSOStartURL       string `json:"sso_start_url"`
 	SSORegion         string `json:"sso_region"`
 	ExternalID        string `json:"external_id"`
+	LoginSession      string `json:"login_session"`
 }

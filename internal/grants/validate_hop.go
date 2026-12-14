@@ -91,6 +91,7 @@ func validateSourceFields(src Source, keyPrefix string) error {
 		{src.SSOStartURL, sourceKeySSOStartURL},
 		{src.SSORegion, sourceKeySSORegion},
 		{src.ExternalID, sourceKeyExternalID},
+		{src.LoginSession, sourceKeyLoginSession},
 	}
 
 	for _, item := range v2Strings {
@@ -130,6 +131,7 @@ func validateHopFields(hop ChainHop, keyPrefix string) error {
 		{hop.SSOStartURL, sourceKeySSOStartURL},
 		{hop.SSORegion, sourceKeySSORegion},
 		{hop.ExternalID, sourceKeyExternalID},
+		{hop.LoginSession, sourceKeyLoginSession},
 	}
 
 	for _, item := range fields {

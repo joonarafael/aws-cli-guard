@@ -22,7 +22,7 @@ type MigrateResult struct {
 	Rewrote     bool
 }
 
-// Migrate copies a version 1 grants file aside and rewrites it to version 2.
+// Migrate copies a version 1 or 2 grants file aside and rewrites it to version 3.
 func Migrate(env []string, now time.Time) (MigrateResult, error) {
 	path, err := paths.GrantsFile(env)
 	if err != nil {

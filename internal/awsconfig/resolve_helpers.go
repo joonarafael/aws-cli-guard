@@ -13,6 +13,7 @@ func emptyResolvedSource() ResolvedSource {
 		SSOStartURL:       "",
 		SSORegion:         "",
 		ExternalID:        "",
+		LoginSession:      "",
 		Chain:             nil,
 	}
 }
