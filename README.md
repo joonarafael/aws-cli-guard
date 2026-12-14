@@ -29,7 +29,7 @@ AWS CLI Guard is a PATH-based local wrapper. It makes accidental misuse less lik
 - Agent detection is best-effort. Omitting or spoofing its signals defeats it, and a missing signal does not prove the caller is a person.
 - A process that can change the installation, `PATH`, or local files can step around the wrapper.
 - An AWS CLI older than 2.9.0, or one whose version cannot be read, is handed through after a warning, with no policy.
-- This build hands through `aws sso login`, including with `--profile` or `--sso-session`, and `aws login` when the other arguments are known globals, `--remote`, or `--redirect-port`. Those forms use no policy and no grant. Any other `aws login` shape cancels. `aws logout` and `aws signup` follow the normal guarded path. A later command that uses a profile is still subject to policy.
+- This build hands through `aws sso login`, including with `--profile` or `--sso-session`, and `aws login` when the other arguments are known globals, `--remote`, or `--redirect-port`. It also hands through `aws sso logout` when the other arguments are known globals, and `aws logout` when they are known globals or `--all`. Those forms use no policy and no grant. Any other `aws login` or `aws logout` shape cancels. `aws signup` follows the normal guarded path. A later command that uses a profile is still subject to policy.
 - Recognized `aws update` is the command plus known globals only. It follows `[cli_update]`. Init sets that action to `prompt`, so the command is refused until the action is `allow`. A profile grant does not approve it. Any other `aws update` shape cancels. So does `--skip-signature-verification`. So does `AWS_CLI_INSTALL_SKIP_SIGNATURE_VERIFICATION` set to `true` in any letter case.
 - The `login_session` profile key is not part of the grant fingerprint. Commands that use a profile after login follow the normal guarded path.
 
@@ -41,7 +41,7 @@ A cancellation means AWS CLI Guard stopped the command. The wrapper exits with s
 
 Status 3 is reserved for this. The real AWS CLI keeps its own codes, including 0, 1, 2, 130, 252, 253, 254, and 255. After an allowed command, the wrapper is gone and the exit code is the CLI's code. The CLI's own output is not prefixed.
 
-The supported AWS CLI is 2.9.0 through the verified ceiling (2.43.7 in this release). An older CLI is run as-is after a warning, with no policy applied ([Limitations](#limitations)). Recognized `aws sso login` and `aws login` are handed through without policy ([Limitations](#limitations)). Behavior is documented in [Architecture](docs/ARCHITECTURE.md).
+The supported AWS CLI is 2.9.0 through the verified ceiling (2.43.7 in this release). An older CLI is run as-is after a warning, with no policy applied ([Limitations](#limitations)). Recognized `aws sso login`, `aws login`, `aws sso logout`, and `aws logout` are handed through without policy ([Limitations](#limitations)). Behavior is documented in [Architecture](docs/ARCHITECTURE.md).
 
 Logging is tight by default: an allowed command adds no extra stderr. Set `AWS_CLI_GUARD_LOG=verbose` for one invocation, or set `level = "verbose"` under `[logging]` in `settings.toml`, to print a troubleshooting decision block on stderr.
 
@@ -76,7 +76,7 @@ Put the install prefix **before** the real AWS CLI on `PATH`. After install, run
 
 ## After install: approve profiles before commands run
 
-After `aws-guard init`, every profile in `config.toml` defaults to `prompt`, including `default`. Commands such as `aws --version`, `aws help`, `aws configure`, and `aws configure sso` use the `default` profile when you do not pass `--profile`, so they are blocked until you allow that profile or create a grant. `aws sso login` and `aws login` are handed through without a grant. `aws update` follows `[cli_update]`, which init sets to `prompt`, until that action is `allow`.
+After `aws-guard init`, every profile in `config.toml` defaults to `prompt`, including `default`. Commands such as `aws --version`, `aws help`, `aws configure`, and `aws configure sso` use the `default` profile when you do not pass `--profile`, so they are blocked until you allow that profile or create a grant. `aws sso login`, `aws login`, `aws sso logout`, and `aws logout` are handed through without a grant. `aws update` follows `[cli_update]`, which init sets to `prompt`, until that action is `allow`.
 
 To proceed:
 

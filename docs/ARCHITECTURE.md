@@ -74,7 +74,7 @@ flowchart TB
 
 1. Reconcile verbose level from env + settings (after settings load).
 2. **Parse invocation** — global options and command token ([internal/invocation](../internal/invocation)).
-3. **Recognized login** — `aws sso login`, and `aws login` whose other arguments are known globals, `--remote`, or `--redirect-port` with an integer, hand off immediately. Settings, policy, and grants are not loaded. Any other `aws login` shape cancels with exit 3 before those files are loaded, and the message does not include argv. `aws logout` and `aws signup` stay on the guarded path.
+3. **Recognized login and logout** — `aws sso login`, and `aws login` whose other arguments are known globals, `--remote`, or `--redirect-port` with an integer, hand off immediately. `aws sso logout` whose other arguments are known globals, and `aws logout` whose other arguments are known globals or `--all`, hand off the same way. Settings, policy, and grants are not loaded. Any other `aws login` or `aws logout` shape cancels with exit 3 before those files are loaded, and the message does not include argv. `aws signup` stays on the guarded path.
 4. **Update form** — when the parsed command is `update` and the argv is not `aws update` plus known globals only, cancel with exit 3 before policy load. The message does not include argv. `--skip-signature-verification` is not a global, so that argv cancels here. A failed parse stays on the existing cancellation path.
 5. **Signature skip** — a recognized form cancels before policy load when `AWS_CLI_INSTALL_SKIP_SIGNATURE_VERIFICATION` is `true` in any letter case. The message does not include the value. At the verified ceiling that spelling is the only one the CLI treats as skipping installer signature verification.
 6. **Policy file present** — missing `config.toml` cancels with init guidance.
@@ -98,7 +98,9 @@ flowchart TD
     cliVer -->|supported/newer| decide[gate.Decide]
     decide --> login{recognized login?}
     login -->|yes| allowLogin[allow]
-    login -->|no| updateForm{update form?}
+    login -->|no| logout{recognized logout?}
+    logout -->|yes| allowLogout[allow]
+    logout -->|no| updateForm{update form?}
     updateForm -->|cancel| cancel[exit 3]
     updateForm -->|continue| loadState[settings policy grants]
     loadState --> agentCtx[stdin and markers]
@@ -109,6 +111,7 @@ flowchart TD
     rules -->|allow| updates[wrapper release check]
     updates --> exec[Exec real AWS]
     allowLogin --> exec
+    allowLogout --> exec
     allowOff --> exec
 ```
 
@@ -123,7 +126,7 @@ flowchart TD
 
 ### Precedence (simplified)
 
-Login handoff bypasses all policy. An unrecognized `aws login` shape cancels before policy load. An unrecognized `aws update` shape cancels before policy load. The signature-skip environment value `true` cancels a recognized `aws update` before policy load. Session off bypasses policy for non-agents, including a recognized `aws update`. Recognized agents consult `[agents]` before `[cli_update]` and before normal profile rules. A recognized `aws update` with a resolved subject uses `[cli_update]` in place of the profile grant. `prompt` on `[cli_update]` does not consult grants. Credential-export commands use `[credential_export]` before profile rules. Grants satisfy profile `prompt` only when fingerprint matches.
+Login and logout handoff bypass all policy. An unrecognized `aws login` or `aws logout` shape cancels before policy load. An unrecognized `aws update` shape cancels before policy load. The signature-skip environment value `true` cancels a recognized `aws update` before policy load. Session off bypasses policy for non-agents, including a recognized `aws update`. Recognized agents consult `[agents]` before `[cli_update]` and before normal profile rules. A recognized `aws update` with a resolved subject uses `[cli_update]` in place of the profile grant. `prompt` on `[cli_update]` does not consult grants. Credential-export commands use `[credential_export]` before profile rules. Grants satisfy profile `prompt` only when fingerprint matches.
 
 ### Credential export commands
 
@@ -168,7 +171,7 @@ Grant check returns whether a grant exists, is expired, mismatched on source, or
 
 ## Global-option parser
 
-`internal/invocation/globals.go` implements AWS CLI global options supported through verified ceiling **2.43.7**, including additions such as `--cli-error-format`, `--output off`, `--help`, and login-related globals. Unknown globals that take values can shift how command and operation are detected — see [FINDINGS.md](FINDINGS.md). `--remote` and `--redirect-port` are `aws login` command options, not globals. The login recognizer accepts them only for that command. `--redirect-port` takes an integer, so that value is not a subcommand.
+`internal/invocation/globals.go` implements AWS CLI global options supported through verified ceiling **2.43.7**, including additions such as `--cli-error-format`, `--output off`, `--help`, and login-related globals. Unknown globals that take values can shift how command and operation are detected — see [FINDINGS.md](FINDINGS.md). `--remote` and `--redirect-port` are `aws login` command options, not globals. The login recognizer accepts them only for that command. `--all` is an `aws logout` command option, not a global. The logout recognizer accepts it only for top-level `aws logout`. `--redirect-port` takes an integer, so that value is not a subcommand.
 
 ## On-disk state
 

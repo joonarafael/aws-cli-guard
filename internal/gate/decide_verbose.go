@@ -96,11 +96,32 @@ func writeLoginHandoff(
 	inv invocation.Invocation,
 	realAWS string,
 ) {
+	writeEarlyHandoff(stderr, level, env, inv, realAWS, "login handoff")
+}
+
+func writeLogoutHandoff(
+	stderr io.Writer,
+	level settings.Level,
+	env []string,
+	inv invocation.Invocation,
+	realAWS string,
+) {
+	writeEarlyHandoff(stderr, level, env, inv, realAWS, "logout handoff")
+}
+
+func writeEarlyHandoff(
+	stderr io.Writer,
+	level settings.Level,
+	env []string,
+	inv invocation.Invocation,
+	realAWS string,
+	outcome string,
+) {
 	verbose.Write(stderr, level, verbose.Event{ //nolint:exhaustruct_v5 // partial decision block.
 		Home:    homeLabel(env),
 		Command: commandLabel(inv),
 		AWS:     realAWS,
-		Outcome: "login handoff",
+		Outcome: outcome,
 	})
 }
 
