@@ -99,33 +99,44 @@ func TestDecideConsoleLoginEmptyProfileUsesPolicyPath(t *testing.T) {
 func TestDecideSignupAndLogoutStayGuarded(t *testing.T) {
 	t.Parallel()
 
-	cases := [][]string{
-		{gateProgName, "signup"},
-		{gateProgName, gateLogoutOperation},
-		{gateProgName, gateLogoutOperation, "--all"},
-	}
+	t.Run("signup", func(t *testing.T) {
+		t.Parallel()
+		assertSignupStaysGuarded(t)
+	})
 
-	for _, args := range cases {
+	for _, args := range [][]string{
+		{gateProgName, gateLogoutOperation},
+		{gateProgName, gateLogoutOperation, gateAllFlag},
+	} {
 		t.Run(strings.Join(args[1:], " "), func(t *testing.T) {
 			t.Parallel()
-
-			env := gateEnv(t)
-
-			var stderr bytes.Buffer
-
-			permitted := gate.Decide(args, env, "", &stderr)
-			if permitted {
-				t.Fatal("Decide = true, want false")
-			}
-
-			out := stderr.String()
-			assertGateCancel(t, out)
-			assertContains(t, out, policy.ReasonMissing)
-
-			if strings.Contains(out, unrecognizedLoginReason) {
-				t.Fatalf("guarded command used the login-form reason: %q", out)
-			}
+			assertLogoutHandoff(t, args)
 		})
+	}
+}
+
+func assertSignupStaysGuarded(t *testing.T) {
+	t.Helper()
+
+	env := gateEnv(t)
+
+	var stderr bytes.Buffer
+
+	permitted := gate.Decide([]string{gateProgName, "signup"}, env, "", &stderr)
+	if permitted {
+		t.Fatal("Decide = true, want false")
+	}
+
+	out := stderr.String()
+	assertGateCancel(t, out)
+	assertContains(t, out, policy.ReasonMissing)
+
+	if strings.Contains(out, unrecognizedLoginReason) {
+		t.Fatalf("guarded command used the login-form reason: %q", out)
+	}
+
+	if strings.Contains(out, unrecognizedLogoutReason) {
+		t.Fatalf("guarded command used the logout-form reason: %q", out)
 	}
 }
 

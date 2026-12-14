@@ -162,22 +162,7 @@ func TestDecideEmptyProfileSSOLoginFailClosed(t *testing.T) {
 func TestDecideSSOLogoutMissingPolicy(t *testing.T) {
 	t.Parallel()
 
-	env := gateEnv(t)
-
-	var stderr bytes.Buffer
-
-	permitted := gate.Decide(
-		[]string{gateProgName, gateSSOCommand, gateLogoutOperation},
-		env,
-		"",
-		&stderr,
-	)
-	if permitted {
-		t.Fatal("Decide = true, want false")
-	}
-
-	assertGateCancel(t, stderr.String())
-	assertContains(t, stderr.String(), policy.ReasonMissing)
+	assertLogoutHandoff(t, []string{gateProgName, gateSSOCommand, gateLogoutOperation})
 }
 
 func TestDecideSSOLogoutDenyPolicy(t *testing.T) {
@@ -200,10 +185,11 @@ func TestDecideSSOLogoutDenyPolicy(t *testing.T) {
 		"",
 		&stderr,
 	)
-	if permitted {
-		t.Fatal("Decide = true, want false")
+	if !permitted {
+		t.Fatalf("Decide = false, stderr = %q", stderr.String())
 	}
 
-	assertGateCancel(t, stderr.String())
-	assertContains(t, stderr.String(), "policy: deny")
+	if stderr.Len() != 0 {
+		t.Fatalf("stderr = %q, want empty", stderr.String())
+	}
 }

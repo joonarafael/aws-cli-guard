@@ -304,9 +304,9 @@ Found: `aws login` is a top-level command. Its `--redirect-port` option takes an
 
 Why it mattered: A handoff that requires an empty operation misses `aws login --redirect-port 8080`. A handoff of every argv whose first positional is `login` skips policy when an unknown value-taking option sits in front of `login` and the real CLI parses a different command.
 
-What we do now: Hand off `aws sso login` as before. Hand off `aws login` when every other argument is a known global, `--remote`, or `--redirect-port` with an integer value, in any position. Any other `aws login` shape cancels with exit 3 before policy load, and the message does not include argv. `aws logout` and `aws signup` stay on the guarded path. The CLI still checks that the port is between 1 and 65535.
+What we do now: Hand off `aws sso login` as before. Hand off `aws login` when every other argument is a known global, `--remote`, or `--redirect-port` with an integer value, in any position. Any other `aws login` shape cancels with exit 3 before policy load, and the message does not include argv. Hand off `aws sso logout` when every other argument is a known global, and `aws logout` when every other argument is a known global or `--all`. Any other `aws logout` shape cancels the same way. `aws signup` stays on the guarded path. The CLI still checks that the port is between 1 and 65535.
 
-Where: [internal/invocation/login.go](../internal/invocation/login.go), [internal/invocation/login_form.go](../internal/invocation/login_form.go)
+Where: [internal/invocation/login.go](../internal/invocation/login.go), [internal/invocation/login_form.go](../internal/invocation/login_form.go), [internal/invocation/logout.go](../internal/invocation/logout.go), [internal/invocation/logout_form.go](../internal/invocation/logout_form.go)
 
 ## F-26: aws update is a local installer, and its skip check is a boolean string
 

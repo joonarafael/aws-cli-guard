@@ -3,6 +3,7 @@ package gate
 import (
 	"aws-cli-guard/internal/invocation"
 	"aws-cli-guard/internal/output"
+	"aws-cli-guard/internal/settings"
 	"aws-cli-guard/internal/verbose"
 	"io"
 )
@@ -20,6 +21,7 @@ const (
 	reasonSessionsPathUnset       = "the session path could not be resolved"
 	reasonSessionsReadFail        = "the session file could not be read"
 	reasonUnrecognizedLogin       = "the login command is not a recognized form"
+	reasonUnrecognizedLogout      = "the logout command is not a recognized form"
 	reasonUnrecognizedUpdate      = "the update command is not a recognized form"
 	reasonUpdateSkipsVerification = "aws update skips installer signature verification"
 	reasonUnresolvedSubject       = "the credential subject is unresolved"
@@ -36,17 +38,12 @@ func Decide(args []string, env []string, realAWS string, stderr io.Writer) bool 
 
 	inv := invocation.Parse(args)
 
-	disposition := invocation.ClassifyLogin(args)
-	if disposition == invocation.LoginHandoff {
-		writeLoginHandoff(stderr, envLevel, env, inv, realAWS)
-
-		return true
+	if done, permit := handoffOrCancelLogin(args, env, envLevel, inv, realAWS, stderr); done {
+		return permit
 	}
 
-	if disposition == invocation.LoginAmbiguous {
-		output.Cancel(stderr, reasonUnrecognizedLogin)
-
-		return false
+	if done, permit := handoffOrCancelLogout(args, env, envLevel, inv, realAWS, stderr); done {
+		return permit
 	}
 
 	updateDisposition := invocation.ClassifyUpdate(args)
@@ -79,4 +76,52 @@ func Decide(args []string, env []string, realAWS string, stderr io.Writer) bool 
 		stderr,
 		recognizedUpdate,
 	)
+}
+
+func handoffOrCancelLogin(
+	args []string,
+	env []string,
+	level settings.Level,
+	inv invocation.Invocation,
+	realAWS string,
+	stderr io.Writer,
+) (bool, bool) {
+	disposition := invocation.ClassifyLogin(args)
+	if disposition == invocation.LoginHandoff {
+		writeLoginHandoff(stderr, level, env, inv, realAWS)
+
+		return true, true
+	}
+
+	if disposition == invocation.LoginAmbiguous {
+		output.Cancel(stderr, reasonUnrecognizedLogin)
+
+		return true, false
+	}
+
+	return false, false
+}
+
+func handoffOrCancelLogout(
+	args []string,
+	env []string,
+	level settings.Level,
+	inv invocation.Invocation,
+	realAWS string,
+	stderr io.Writer,
+) (bool, bool) {
+	disposition := invocation.ClassifyLogout(args)
+	if disposition == invocation.LogoutHandoff {
+		writeLogoutHandoff(stderr, level, env, inv, realAWS)
+
+		return true, true
+	}
+
+	if disposition == invocation.LogoutAmbiguous {
+		output.Cancel(stderr, reasonUnrecognizedLogout)
+
+		return true, false
+	}
+
+	return false, false
 }

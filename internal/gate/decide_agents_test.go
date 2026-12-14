@@ -171,3 +171,40 @@ action = "deny"
 		t.Fatalf("stderr = %q", out)
 	}
 }
+
+func TestDecideAgentLogoutStillHandoffs(t *testing.T) {
+	t.Parallel()
+
+	env := gateEnv(t)
+	env = append(env, agent.TestAgentMarkerEnv+"=1")
+	writeGatePolicy(t, env, v4AgentsPolicyPrefix+`
+
+[profiles.`+gateHandoffProfile+`]
+action = "allow"
+
+[agents.profiles.`+gateHandoffProfile+`]
+action = "deny"
+`)
+
+	var stderr bytes.Buffer
+
+	permitted := gate.Decide(
+		[]string{
+			gateProgName,
+			gateProfileFlag,
+			gateHandoffProfile,
+			gateSSOCommand,
+			gateLogoutOperation,
+		},
+		env,
+		"",
+		&stderr,
+	)
+	if !permitted {
+		t.Fatalf("Decide = false, stderr = %q", stderr.String())
+	}
+
+	if stderr.Len() != 0 {
+		t.Fatalf("stderr = %q, want empty", stderr.String())
+	}
+}
