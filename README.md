@@ -67,7 +67,7 @@ The pinned public key in `install.sh` matches [internal/update/minisign.pub](int
 
 ### PATH and shell startup
 
-Put the install prefix **before** the real AWS CLI on `PATH`. After install, run `aws-guard shell bash` or `aws-guard shell zsh` so new terminals pick up the wrapper automatically (marked block in `.bashrc` or `.zshrc`). Remove it with `aws-guard shell bash --remove` or `aws-guard shell zsh --remove`. Run `aws-guard init` once to create policy files.
+Put the install prefix **before** the real AWS CLI on `PATH`. After install, run `aws-guard shell bash` or `aws-guard shell zsh` so new terminals pick up the wrapper and Tab completion for `aws-guard` automatically (marked block in `.bashrc` or `.zshrc`). Re-run the same command after an upgrade to refresh the block. Open a new terminal or reload the startup file so completion registers. Remove the block with `aws-guard shell bash --remove` or `aws-guard shell zsh --remove`. Tab completion covers `aws-guard` subcommands, flags, and profile names from your AWS config (and grant profiles for `revoke`); it does not complete AWS CLI service commands—use the AWS CLI’s `aws_completer` for that. Run `aws-guard init` once to create policy files.
 
 ### Install layout and disable
 
