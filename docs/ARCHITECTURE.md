@@ -66,7 +66,7 @@ flowchart TB
 1. **Update-check argv** — if invoked as `aws-cli-guard-update-check`, run helper only.
 2. **Log level** — `AWS_CLI_GUARD_LOG` must be `tight` or `verbose` when set; otherwise cancel.
 3. **Find real AWS** — walk `PATH` or honor `AWS_CLI_GUARD_REAL_AWS`; skip every wrapper copy; refuse if override points at a wrapper.
-4. **CLI version** (Unix) — probe or read `cli-version.json` keyed by session id and binary identity. Below floor **2.9.0** or unreadable: warn and **skip policy**. Between floor and verified ceiling **2.43.7**: run policy. Above ceiling: warn once per session, still run policy.
+4. **CLI version** (Unix) — probe or read `cli-version.json` keyed by session id and binary identity. Below floor **2.9.0** or unreadable: warn and **skip policy**. Between floor and verified ceiling **2.44.0**: run policy. Above ceiling: warn once per session, still run policy.
 5. **`gate.Decide`** when policy applies — refusal exits **3**.
 6. **`ExecRealAWS`** — failure to start cancels with **3**.
 
@@ -171,7 +171,7 @@ Grant check returns whether a grant exists, is expired, mismatched on source, or
 
 ## Global-option parser
 
-`internal/invocation/globals.go` implements AWS CLI global options supported through verified ceiling **2.43.7**, including additions such as `--cli-error-format`, `--output off`, `--help`, and login-related globals. Unknown globals that take values can shift how command and operation are detected — see [FINDINGS.md](FINDINGS.md). `--remote` and `--redirect-port` are `aws login` command options, not globals. The login recognizer accepts them only for that command. `--all` is an `aws logout` command option, not a global. The logout recognizer accepts it only for top-level `aws logout`. `--redirect-port` takes an integer, so that value is not a subcommand.
+`internal/invocation/globals.go` implements AWS CLI global options supported through verified ceiling **2.44.0**, including additions such as `--cli-error-format`, `--output off`, `--help`, and login-related globals. Unknown globals that take values can shift how command and operation are detected — see [FINDINGS.md](FINDINGS.md). `--remote` and `--redirect-port` are `aws login` command options, not globals. The login recognizer accepts them only for that command. `--all` is an `aws logout` command option, not a global. The logout recognizer accepts it only for top-level `aws logout`. `--redirect-port` takes an integer, so that value is not a subcommand.
 
 ## On-disk state
 
@@ -312,11 +312,13 @@ Install uses **exclusive create** (`O_CREAT|O_EXCL`) so a partial install cannot
 
 ### Shell startup
 
-`aws-guard shell bash|zsh` inserts a marked `PATH` block into `.bashrc` or `.zshrc`. The export single-quotes the install prefix and double-quotes `$PATH`, so a new shell keeps its existing path with the prefix first. Running the command again replaces a marked block whose line differs, including one that left `$PATH` inside single quotes.
+`aws-guard shell bash|zsh` inserts a marked block into `.bashrc` or `.zshrc`: a `PATH` export, then `complete -C` registration for `aws-guard` (with a zsh-only `bashcompinit` guard when `complete` is not already a builtin). The export single-quotes the install prefix and double-quotes `$PATH`, so a new shell keeps its existing path with the prefix first. Running the command again replaces a marked block whose interior differs, including upgrading a legacy three-line `PATH`-only block or one that left `$PATH` inside single quotes.
+
+When the shell invokes the completer, it runs `aws-guard` with `AWS_CLI_GUARD_COMPLETE=1`. Dispatch handles that before normal subcommand parsing: it reads `COMP_LINE` and `COMP_POINT`, prints candidates on stdout, and exits 0. That path is read-only (no grants, policy writes, or confirmations) and is not a policy bypass for real commands.
 
 ### Uninstall
 
-`aws-guard uninstall` removes one install prefix and startup blocks that match that prefix. Preflight reads the manifest and startup files; it refuses while persistent disable artifacts are present, when installed `aws` or `aws-guard` are not wrappers this binary can verify, or when manifest `real_aws` would be removed. It unlinks only reserved prefix names plus `.partial.*` crash siblings; the manifest is removed last so a rerun can finish. A shared prefix directory stays when other files remain. Startup editing removes exactly the three-line marked block whose middle line is the current export for this prefix or the legacy single-quoted `$PATH` form (F-21). Any other marked shape exits 3 without writes. With `--purge`, a second confirmation deletes only recognized files under config, state, and cache (including `.partial.`, `.corrupt.`, and `.migrated.` siblings). Partial prefix removal exits 3 and skips purge.
+`aws-guard uninstall` removes one install prefix and startup blocks that match that prefix. Preflight reads the manifest and startup files; it refuses while persistent disable artifacts are present, when installed `aws` or `aws-guard` are not wrappers this binary can verify, or when manifest `real_aws` would be removed. It unlinks only reserved prefix names plus `.partial.*` crash siblings; the manifest is removed last so a rerun can finish. A shared prefix directory stays when other files remain. Startup editing removes a marked block whose first interior line is the current export for this prefix or the legacy single-quoted `$PATH` form (F-21), and whose remaining interior lines are either absent (legacy `PATH`-only block) or exactly the completion lines this binary writes. Any other marked shape exits 3 without writes. With `--purge`, a second confirmation deletes only recognized files under config, state, and cache (including `.partial.`, `.corrupt.`, and `.migrated.` siblings). Partial prefix removal exits 3 and skips purge.
 
 ## Releases and auto-update
 

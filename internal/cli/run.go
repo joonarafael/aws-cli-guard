@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"aws-cli-guard/internal/complete"
 	"aws-cli-guard/internal/output"
 	"aws-cli-guard/internal/session"
 	"aws-cli-guard/internal/terminal"
@@ -29,6 +30,12 @@ func Dispatch(
 	updatesReadLine := headlessUpdatesReadLine
 	if len(readLine) > 0 {
 		updatesReadLine = readLine[0]
+	}
+
+	if complete.Enabled(env) {
+		complete.Run(env, stdout)
+
+		return 0
 	}
 
 	if len(args) < minArgsWithCommand {

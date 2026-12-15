@@ -35,7 +35,7 @@ func TestMain(m *testing.M) {
 		}
 
 		status := cli.Run(
-			[]string{"aws-guard", "recover", recoverPolicy},
+			[]string{progName, "recover", recoverPolicy},
 			os.Environ(),
 			os.Stdout,
 			os.Stderr,

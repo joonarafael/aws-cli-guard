@@ -96,7 +96,7 @@ Found: Globals with values added in AWS CLI 2.32–2.40 (`--cli-error-format`, `
 
 Why it mattered: `configure get` and login flows could be misidentified, skipping or misapplying policy.
 
-What we do now: Parser table through ceiling 2.43.7. Recognized `aws login` hands off. Grants schema v3 stores `login_session` on the source and on each chain hop.
+What we do now: Parser table through ceiling 2.44.0. Recognized `aws login` hands off. Grants schema v3 stores `login_session` on the source and on each chain hop.
 
 Follow-up (2026-12-12): Recognized `aws login` hands off. An unrecognized `aws login` shape cancels. `login_session` fingerprints are unchanged. See F-25.
 
