@@ -321,3 +321,15 @@ Why it mattered: Allowing the command through the default profile would also all
 What we do now: Schema version 5 adds `[cli_update]`, default `prompt`. `prompt` and `deny` refuse, and a grant does not satisfy `prompt`. `allow` runs a recognized `aws update` without a profile grant. Unrecognized shapes cancel before policy load. The environment value cancels only when it matches `true` in any case. Versions 1–4 still load. The section is rejected on those versions, and a missing section behaves as `prompt`.
 
 Where: [internal/policy](../internal/policy/), [internal/invocation/update.go](../internal/invocation/update.go), [internal/invocation/update_form.go](../internal/invocation/update_form.go), [internal/invocation/update_env.go](../internal/invocation/update_env.go), [internal/gate](../internal/gate/)
+
+## F-27: A non-release running stamp must stop foreground update
+
+Date: 2026-12-15
+
+Found: `cache.VersionNewer` parses non-numeric version parts as zero, so stamp `dev` compares as `0.0.0` and every real release looks newer.
+
+Why it mattered: `aws-guard update` could treat a development build as infinitely old and download or downgrade an installation when `--version` was set.
+
+What we do now: Foreground update runs only when the running stamp matches `^[0-9]+\\.[0-9]+\\.[0-9]+$`. Any other stamp exits 3 before network or prefix changes and stderr points at pinned `install.sh`.
+
+Where: [internal/cli/update.go](../internal/cli/update.go), [internal/update/apply_unix.go](../internal/update/apply_unix.go), [internal/cache/updates_validate.go](../internal/cache/updates_validate.go)

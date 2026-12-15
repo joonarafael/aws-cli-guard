@@ -42,7 +42,7 @@ func TestRunHelpOnStdout(t *testing.T) {
 func TestRunVersionOnStdout(t *testing.T) {
 	t.Parallel()
 
-	for _, arg := range []string{"version", "--version"} {
+	for _, arg := range []string{"version", flagVersionTest} {
 		t.Run(arg, func(t *testing.T) {
 			t.Parallel()
 

@@ -22,7 +22,8 @@ func manifestKeys() []string {
 }
 
 type manifestRecord struct {
-	paths manifestPaths
+	version string
+	paths   manifestPaths
 }
 
 func loadManifestRecord(prefix string) (manifestRecord, error) {
@@ -85,5 +86,15 @@ func parseManifestContent(data []byte, prefix string) (manifestRecord, error) {
 		return manifestRecord{}, ErrManifestInvalid
 	}
 
-	return manifestRecord{paths: want}, nil
+	return manifestRecord{version: values["version"], paths: want}, nil
+}
+
+// ManifestVersion returns the version= stamp from a verified install manifest.
+func ManifestVersion(prefix string) (string, error) {
+	record, err := loadManifestRecord(prefix)
+	if err != nil {
+		return "", err
+	}
+
+	return record.version, nil
 }

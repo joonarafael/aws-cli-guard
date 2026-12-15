@@ -12,17 +12,20 @@ import (
 	"os"
 	"runtime"
 	"time"
+
+	"aead.dev/minisign"
 )
 
 // CheckOptions configures the update-check helper.
 type CheckOptions struct {
-	Stamp      string
-	Executable string
-	Env        []string
-	Now        time.Time
-	Client     ReleaseClient
-	Goos       string
-	Goarch     string
+	Stamp            string
+	Executable       string
+	Env              []string
+	Now              time.Time
+	Client           ReleaseClient
+	Goos             string
+	Goarch           string
+	ReleasePublicKey *minisign.PublicKey
 }
 
 // RunUpdateCheck is the detached helper entrypoint.
@@ -212,6 +215,10 @@ func downloadAndReplace(opts CheckOptions, prefix, latest string) error {
 		return err
 	}
 
+	if opts.ReleasePublicKey != nil {
+		publicKey = *opts.ReleasePublicKey
+	}
+
 	err = FetchReleaseArchive(
 		opts.Client,
 		opts.Client.HTTP,
@@ -260,7 +267,7 @@ func RunUpdateCheckFromEnv(env []string) {
 		return
 	}
 
-	RunUpdateCheck(CheckOptions{
+	RunUpdateCheck(CheckOptions{ //nolint:exhaustruct_v5 // production helper entry.
 		Stamp:      version.Version,
 		Executable: exe,
 		Env:        env,
