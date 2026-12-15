@@ -21,7 +21,7 @@ Include steps to reproduce and affected version. **Never** attach real AWS crede
 
 ## Out of scope
 
-Documented limitations in [README.md](README.md#limitations), including:
+Documented limitations in [README.md](README.md#limitations) and [isolation deployments](docs/ISOLATION.md), including:
 
 - Calling the real AWS CLI by absolute path or another `PATH`.
 - AWS SDKs and direct API access.

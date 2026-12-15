@@ -188,6 +188,8 @@ Guard-owned paths derive from the user database home (`os/user.Current()`). When
 | Cache | `~/.cache/aws-cli-guard/cli-version.json`, `updates.json` |
 | Install prefix | `~/.local/share/aws-cli-guard` (override with `aws-guard install --prefix`) |
 
+Deployments that keep these paths outside an agent's write reach are described in [ISOLATION.md](ISOLATION.md).
+
 ### File guarantees
 
 Writes use private permissions, refuse symlinks on target paths, advisory locks where needed, and atomic replace via partial files. Recovery and migrate copy aside with `.partial.` / `.migrated.` suffix patterns before rewriting.
@@ -312,7 +314,7 @@ Install uses **exclusive create** (`O_CREAT|O_EXCL`) so a partial install cannot
 
 ### Shell startup
 
-`aws-guard shell bash|zsh` inserts a marked block into `.bashrc` or `.zshrc`: a `PATH` export, then `complete -C` registration for `aws-guard` (with a zsh-only `bashcompinit` guard when `complete` is not already a builtin). The export single-quotes the install prefix and double-quotes `$PATH`, so a new shell keeps its existing path with the prefix first. Running the command again replaces a marked block whose interior differs, including upgrading a legacy three-line `PATH`-only block or one that left `$PATH` inside single quotes.
+`aws-guard shell bash|zsh` inserts a marked block into `.bashrc` or `.zshrc`: a `PATH` export, then `complete -C` registration for `aws-guard` (with a zsh-only `bashcompinit` guard when `complete` is not already a builtin). The export single-quotes the install prefix and double-quotes `$PATH`, so a new shell keeps its existing path with the prefix first. Running the command again replaces a marked block whose interior differs, including upgrading a legacy three-line `PATH`-only block or one that left `$PATH` inside single quotes. Non-interactive Bash on stock Debian and Ubuntu returns before a block at the end of `.bashrc`. Non-interactive zsh does not read `.zshrc`. [ISOLATION.md](ISOLATION.md) describes what that means for agents.
 
 When the shell invokes the completer, it runs `aws-guard` with `AWS_CLI_GUARD_COMPLETE=1`. Dispatch handles that before normal subcommand parsing: it reads `COMP_LINE` and `COMP_POINT`, prints candidates on stdout, and exits 0. That path is read-only (no grants, policy writes, or confirmations) and is not a policy bypass for real commands.
 
