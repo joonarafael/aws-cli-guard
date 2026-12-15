@@ -59,7 +59,7 @@ make dist VERSION=X.Y.Z
 
 Push tag `vX.Y.Z` to create a **draft** GitHub Release; publish manually after verification. Delete a failed draft before re-tagging. Bump `VERSION=` in [README.md](README.md) Quick start when publishing.
 
-Every guarded command, including `aws --version`, goes through policy. The wrapper checks CLI **2.9.0** floor and **2.43.7** verified ceiling ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
+Every guarded command, including `aws --version`, goes through policy. The wrapper checks CLI **2.9.0** floor and **2.44.0** verified ceiling ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
 
 Scratch directories without touching live files:
 
@@ -136,7 +136,7 @@ Update `go.mod`, `GO_VERSION` in [ci.yml](.github/workflows/ci.yml) and [release
 2. Start from the open `aws-cli-ceiling` issue; it lists global-option changes in `awscli/data/cli.json`.
 3. Update [internal/invocation/globals.go](internal/invocation/globals.go), the login forms in [internal/invocation/login.go](internal/invocation/login.go), the `aws update` form in [internal/invocation/update.go](internal/invocation/update.go) and [internal/invocation/update_form.go](internal/invocation/update_form.go), the signature-skip check in [internal/invocation/update_env.go](internal/invocation/update_env.go), and constants in [internal/cliversion/version.go](internal/cliversion/version.go). `--remote` and `--redirect-port` are `aws login` command options. `--skip-signature-verification` is an `aws update` command option. The `cli.json` global diff does not list them. Recheck botocore `ensure_boolean` for `AWS_CLI_INSTALL_SKIP_SIGNATURE_VERIFICATION`, and recheck that the updater download still ignores CLI TLS globals.
 4. Add tests.
-5. Update ceiling in [README.md](README.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and this file when it names the ceiling (for example the 2.43.7 note under CI scope).
+5. Update ceiling in [README.md](README.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and this file when it names the ceiling (for example the 2.44.0 note under CI scope).
 6. Add a [FINDINGS.md](docs/FINDINGS.md) entry when behavior shifts.
 7. Reference the watch issue with `Fixes #N` in the pull request.
 

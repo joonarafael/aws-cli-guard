@@ -17,8 +17,8 @@ const (
 	floorPatch = 0
 
 	ceilingMajor = 2
-	ceilingMinor = 43
-	ceilingPatch = 7
+	ceilingMinor = 44
+	ceilingPatch = 0
 )
 
 func formatRelease(major, minor, patch int) string {
