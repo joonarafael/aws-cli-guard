@@ -161,7 +161,7 @@ Mechanisms for paths, decoding, grants fingerprints, install layout, logging, an
 
 ## Accepted limitations
 
-The wrapper is PATH-based and same-user. Documented bypasses and operator controls are listed in the [README Limitations](../README.md#limitations) section. They include absolute-path invocation, SDK use, spoofed agent markers, `HOME` fallback for guard paths, and CLI versions below the supported floor.
+The wrapper is PATH-based and same-user. Documented bypasses and operator controls are listed in the [README Limitations](../README.md#limitations) section. They include absolute-path invocation, SDK use, spoofed agent markers, `HOME` fallback for guard paths, and CLI versions below the supported floor. Deployments that give an agent its own identity, or that keep guard files outside the agent's write reach, are described in [ISOLATION.md](ISOLATION.md).
 
 AWS-side IAM and account policies remain authoritative for what a profile can do in AWS.
 

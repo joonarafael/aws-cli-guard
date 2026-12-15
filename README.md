@@ -34,6 +34,8 @@ AWS CLI Guard is a PATH-based local wrapper. It makes accidental misuse less lik
 
 For the current terminal session only, `aws-guard off` (with confirmation on the controlling terminal) and `aws-guard on` turn policy off and on. A new terminal starts with policy on. A recognized AI agent still follows policy when detection is on. Writing `sessions.json` under the state directory is a same-user bypass, like editing policy or grants locally. Persistent installation-wide disable is separate (see [Architecture](docs/ARCHITECTURE.md#install-upgrade-and-persistent-disable)). For actual authorization, AWS-side controls remain authoritative.
 
+How to give an agent its own identity, or how to keep guard files outside an agent's write reach when it shares your credentials, is in [Isolation deployments](docs/ISOLATION.md).
+
 ## When the wrapper stops a command
 
 A cancellation means AWS CLI Guard stopped the command. The wrapper exits with status **3** and writes the reason to stderr. Every one of those lines starts with `aws-cli-guard: error:` and says the command was not executed. Warnings that leave the command running start with `aws-cli-guard: warning:`.
@@ -121,6 +123,7 @@ If the command refuses, use this manual fallback:
 
 - [Design](docs/DESIGN.md) — what the tool is for and how it is meant to behave
 - [Architecture](docs/ARCHITECTURE.md) — behavior, on-disk formats, and operator commands
+- [Isolation deployments](docs/ISOLATION.md) — a separate agent identity, or guard files kept outside an agent's write reach
 - [Security](SECURITY.md) — how to report vulnerabilities
 - [Contributing](CONTRIBUTING.md) — build from source, test, release, and send pull requests
 - [Findings](docs/FINDINGS.md) — implementation pitfalls (mainly for contributors)

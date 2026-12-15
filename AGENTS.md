@@ -12,6 +12,7 @@ When a check is ambiguous, stop the command, explain why on stderr, and exit 3. 
 | --- | --- |
 | Intent | [docs/DESIGN.md](docs/DESIGN.md) |
 | Current behavior | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Isolation deployments | [docs/ISOLATION.md](docs/ISOLATION.md) |
 | Lessons learned | [docs/FINDINGS.md](docs/FINDINGS.md) |
 | Conventions | [docs/CODING_STYLE.md](docs/CODING_STYLE.md) |
 | Workflow | [CONTRIBUTING.md](CONTRIBUTING.md) |
@@ -29,7 +30,7 @@ You can talk with the user in any language they prefer. The codebase, documentat
 | --- | --- | --- |
 | Entrypoints | `cmd/aws`, `cmd/aws-guard` | Wrapper and control-plane `main` |
 | Libraries | `internal/` | Packages that exist today |
-| Docs | `docs/` | Design, architecture, findings, coding style |
+| Docs | `docs/` | Design, architecture, isolation deployments, findings, coding style |
 | Contributing | `CONTRIBUTING.md` | Build, test, maintain, contribute |
 | GitHub | `.github/` | PR template, issue forms, workflows |
 | Lint scripts | `scripts/lint/` | Go file length, rumdl, golangci-lint config check |
