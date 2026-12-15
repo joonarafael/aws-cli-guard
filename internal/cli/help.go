@@ -102,7 +102,7 @@ func helpEntries() []helpEntry {
 		{
 			shellCommand,
 			usageSynopsis(reasonShellUsage),
-			"Add or remove shell startup PATH integration",
+			"Add or remove shell startup PATH and Tab completion integration",
 		},
 		{helpCommand, "help", "List aws-guard commands"},
 		{versionCommand, "version", "Print the aws-guard version"},
