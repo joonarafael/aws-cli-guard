@@ -40,7 +40,7 @@ The live `aws` path reads policy and grants without a write lock. An allowed pro
 
 `cli-version.json` is trusted on the next command. An entry that records the real CLI as older than the supported floor, or as unreadable, runs that CLI with no policy. `updates.json` can print a notice or start the signed update helper. Keep the cache with the other guard paths so the agent cannot write either file.
 
-Writing commands need a view that can write: `aws-guard init`, `allow`, `revoke`, `off`, `on`, `migrate`, `recover`, `install`, `upgrade`, `shell`, `disable`, and `enable`. Run those as a user who can write the files. Leave the agent's view read-only.
+Writing commands need a view that can write: `aws-guard init`, `allow`, `revoke`, `off`, `on`, `migrate`, `recover`, `install`, `update`, `upgrade`, `shell`, `disable`, and `enable`. Run those as a user who can write the files. Leave the agent's view read-only.
 
 ### Permissions
 
