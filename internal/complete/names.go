@@ -13,6 +13,7 @@ func TopLevelCommandNames() []string {
 		"recover",
 		"migrate",
 		"install",
+		"update",
 		"upgrade",
 		"uninstall",
 		"off",

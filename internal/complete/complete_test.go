@@ -25,8 +25,27 @@ func TestRunTopLevelCommands(t *testing.T) {
 
 	complete.Run(completionEnv("aws-guard ", 10), &out)
 
-	if !strings.Contains(out.String(), "allow\n") {
-		t.Fatalf("stdout = %q", out.String())
+	got := out.String()
+	if !strings.Contains(got, "allow\n") || !strings.Contains(got, "update\n") {
+		t.Fatalf("stdout = %q", got)
+	}
+}
+
+func TestRunUpdateFlags(t *testing.T) {
+	t.Parallel()
+
+	for _, testCase := range updateCompletionCases() {
+		t.Run(testCase.name, func(t *testing.T) {
+			t.Parallel()
+
+			var out bytes.Buffer
+
+			complete.Run(completionEnv(testCase.line, len(testCase.line)), &out)
+
+			if out.String() != testCase.want {
+				t.Fatalf("stdout = %q, want %q", out.String(), testCase.want)
+			}
+		})
 	}
 }
 
@@ -154,6 +173,47 @@ func TestRunOmitsUnsafeProfileNames(t *testing.T) {
 
 	if !strings.Contains(got, "ok\n") {
 		t.Fatalf("stdout = %q", got)
+	}
+}
+
+type updateCompletionCase struct {
+	name string
+	line string
+	want string
+}
+
+func updateCompletionCases() []updateCompletionCase {
+	return []updateCompletionCase{
+		{
+			name: "flags",
+			line: "aws-guard update ",
+			want: "--help\n--prefix\n--version\n-h\n",
+		},
+		{
+			name: "prefix value",
+			line: "aws-guard update --prefix ",
+			want: "",
+		},
+		{
+			name: "version prefix",
+			line: "aws-guard update --prefix /tmp --ver",
+			want: "--version\n",
+		},
+		{
+			name: "version flag",
+			line: "aws-guard update --prefix /tmp ",
+			want: "--version\n",
+		},
+		{
+			name: "version value",
+			line: "aws-guard update --version ",
+			want: "",
+		},
+		{
+			name: "done",
+			line: "aws-guard update --prefix /tmp --version 1.2.3 ",
+			want: "",
+		},
 	}
 }
 

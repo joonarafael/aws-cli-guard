@@ -62,6 +62,8 @@ func candidatesFor(
 		return candidatesRevoke(words[1:], prefix, completingNewWord, env)
 	case "install", "upgrade":
 		return candidatesPrefixFlags(words[1:], prefix, completingNewWord)
+	case "update":
+		return candidatesUpdate(words[1:], prefix, completingNewWord)
 	case "uninstall":
 		return candidatesUninstall(words[1:], prefix, completingNewWord)
 	case "init", "migrate", "off", "on", "disable", "enable", "help", "version":
