@@ -19,11 +19,15 @@ var ErrShellUnsupportedLineEndings = errors.New(
 )
 
 func shellBlockLines(prefix string) []string {
-	return []string{
-		shellMarkerBegin,
-		shellPathExport(prefix),
-		shellMarkerEnd,
-	}
+	const shellBlockHeadTail = 2
+
+	inner := make([]string, 0, shellBlockHeadTail+len(shellCompletionInnerLines(prefix)))
+	inner = append(inner, shellMarkerBegin)
+	inner = append(inner, shellPathExport(prefix))
+	inner = append(inner, shellCompletionInnerLines(prefix)...)
+	inner = append(inner, shellMarkerEnd)
+
+	return inner
 }
 
 // shellPathExport quotes prefix so spaces and $ stay literal. "$PATH" stays
@@ -218,28 +222,60 @@ func editShellStartupUninstall(content, prefix string) (string, bool, error) {
 		return content, false, nil
 	}
 
-	const markedBlockInnerSpan = 2
-	if endAt-beginAt != markedBlockInnerSpan {
-		return "", false, ErrShellBlockUnrecognized
-	}
-
 	lines := strings.Split(content, "\n")
-	middle := lines[beginAt+1]
 
-	if shellExportLineMatchesPrefix(middle, prefix) {
-		return editShellStartup(content, prefix, true)
-	}
-
-	exported, ok := parseShellExportPrefix(middle)
-	if !ok {
+	inner := lines[beginAt+1 : endAt]
+	if len(inner) == 0 {
 		return "", false, ErrShellBlockUnrecognized
 	}
 
-	if exported != prefix {
-		return content, false, nil
+	if !shellBlockInnerRecognized(inner, prefix) {
+		if len(inner) > 0 && shellExportLineMatchesPrefix(inner[0], prefix) {
+			return "", false, ErrShellBlockUnrecognized
+		}
+
+		exported, ok := parseShellExportPrefix(inner[0])
+		if !ok {
+			return "", false, ErrShellBlockUnrecognized
+		}
+
+		if exported != prefix {
+			return content, false, nil
+		}
+
+		return "", false, ErrShellBlockUnrecognized
 	}
 
 	return editShellStartup(content, prefix, true)
+}
+
+func shellBlockInnerRecognized(inner []string, prefix string) bool {
+	if len(inner) == 0 {
+		return false
+	}
+
+	if !shellExportLineMatchesPrefix(inner[0], prefix) {
+		return false
+	}
+
+	rest := inner[1:]
+	if len(rest) == 0 {
+		return true
+	}
+
+	want := shellCompletionInnerLines(prefix)
+
+	if len(rest) != len(want) {
+		return false
+	}
+
+	for i := range want {
+		if rest[i] != want[i] {
+			return false
+		}
+	}
+
+	return true
 }
 
 func joinStartupLines(lines []string) string {
