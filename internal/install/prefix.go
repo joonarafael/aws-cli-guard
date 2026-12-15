@@ -11,6 +11,11 @@ import (
 	"strings"
 )
 
+// ResolvePrefix returns the absolute install prefix for userPrefix or the default.
+func ResolvePrefix(env []string, userPrefix string) (string, error) {
+	return resolvePrefix(env, userPrefix)
+}
+
 func resolvePrefix(env []string, userPrefix string) (string, error) {
 	if userPrefix == "" {
 		dir, err := paths.DefaultInstallPrefix(env)

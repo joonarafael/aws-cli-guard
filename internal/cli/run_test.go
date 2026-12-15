@@ -9,10 +9,11 @@ import (
 )
 
 const (
-	progName       = "aws-guard"
-	cliExtraArg    = "extra"
-	flagPrefixTest = "--prefix"
-	unknownCommand = "unknown-cmd"
+	progName        = "aws-guard"
+	cliExtraArg     = "extra"
+	flagPrefixTest  = "--prefix"
+	flagVersionTest = "--version"
+	unknownCommand  = "unknown-cmd"
 )
 
 func TestRunNoArgs(t *testing.T) {

@@ -45,6 +45,29 @@ func candidatesShellTail(rest []string, prefix string, completingNewWord bool) [
 	}
 }
 
+// The in-progress token is matched through prefix. Finished words decide which flag is next.
+func candidatesUpdate(rest []string, prefix string, _ bool) []string {
+	if len(rest) == 0 {
+		flags := []string{flagHelp, flagHelpShort(), flagPrefix, flagVersion}
+
+		return matchPrefix(flags, prefix)
+	}
+
+	if rest[0] != flagPrefix {
+		return nil
+	}
+
+	return candidatesUpdateAfterPrefix(rest[1:], prefix)
+}
+
+func candidatesUpdateAfterPrefix(rest []string, prefix string) []string {
+	if len(rest) != 1 {
+		return nil
+	}
+
+	return matchPrefix([]string{flagVersion}, prefix)
+}
+
 func candidatesPrefixFlags(rest []string, prefix string, completingNewWord bool) []string {
 	if len(rest) == 0 {
 		return matchPrefix([]string{flagPrefix}, prefix)

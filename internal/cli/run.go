@@ -86,6 +86,8 @@ func routeCommand(
 		return runInstall(args, env, stdout, stderr)
 	case upgradeCommand:
 		return runUpgrade(args, env, stdout, stderr)
+	case updateCommand:
+		return runUpdate(args, env, stdout, stderr)
 	case uninstallCommand:
 		return runUninstall(args, env, stdout, stderr, confirm)
 	case offCommand:

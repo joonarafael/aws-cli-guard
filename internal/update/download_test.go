@@ -28,7 +28,7 @@ func buildTestReleaseArchive(t *testing.T) []byte {
 	gzipWriter := gzip.NewWriter(&buf)
 	tarWriter := tar.NewWriter(gzipWriter)
 
-	for _, name := range []string{"aws", "aws-guard", "aws-cli-guard-disable"} {
+	for _, name := range []string{applyArchiveAWS, applyArchiveGuard, applyArchiveDisable} {
 		data := []byte("#!/bin/sh\nexit 0\n")
 		hdr := &tar.Header{ //nolint:exhaustruct_v5 // test archive.
 			Name:     name,
@@ -116,7 +116,7 @@ func TestFetchReleaseArchiveRequiresValidSignature(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	for _, name := range []string{"aws", "aws-guard", "aws-cli-guard-disable"} {
+	for _, name := range []string{applyArchiveAWS, applyArchiveGuard, applyArchiveDisable} {
 		_, statErr := os.Stat(filepath.Join(dest, name))
 		if statErr != nil {
 			t.Fatalf("%s: %v", name, statErr)

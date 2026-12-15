@@ -254,7 +254,8 @@ Last check result and user notice state for auto-update.
 | `recover …` | Confirm per target | respective store | aside + reset |
 | `migrate` | No | policy, grants | bump schema versions |
 | `install` | No | release bundle | prefix + manifest |
-| `upgrade` | No | manifest, policy | replace binaries, migrate |
+| `upgrade` | No | manifest, policy | recopy running binaries into prefix, migrate |
+| `update` | No | manifest, policy, GitHub release | verify archive, replace binaries, migrate; non-release running stamp exits 3 |
 | `uninstall` | Confirm `uninstall`; optional `purge` | manifest, startup files | prefix allowlist; optional config, state, cache |
 | `off` | TTY confirm + controlling TTY | session | `sessions.json` |
 | `on` | No | session | `sessions.json` |
@@ -330,6 +331,8 @@ Release verification order (install script and auto-update helper):
 1. Download the platform archive, `checksums.txt`, and `checksums.txt.minisig`.
 2. Verify the minisign signature on the exact `checksums.txt` bytes against the public key in [internal/update/minisign.pub](../internal/update/minisign.pub) (also pinned in [install.sh](../install.sh)). The trusted comment must name `file:checksums.txt`.
 3. Verify the archive SHA-256 line in `checksums.txt`, then unpack.
+
+`aws-guard update [--prefix dir] [--version X.Y.Z]` downloads a newer published release when the running binary's stamp is `X.Y.Z`. A `dev` or other non-release stamp exits 3 before any network or prefix change and stderr points at pinned `install.sh`. The prefix manifest `version=` line is the floor when it is also `X.Y.Z`; otherwise the running stamp is the floor. Explicit older versions exit 3; equal versions exit 0 without downloading. The command follows the verification order above, never changes manifest `real_aws`, strips AWS credential environment variables before HTTP, holds `updates.json` locked for cache writes, and ignores `[updates] auto` (it does not spawn the detached helper). `aws-guard upgrade` recopies the local running binaries instead of contacting GitHub.
 
 Auto-update (when enabled in settings):
 

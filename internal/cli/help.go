@@ -34,6 +34,7 @@ func dispatchCommandNames() []string {
 		recoverCommand,
 		migrateCommand,
 		installCommand,
+		updateCommand,
 		upgradeCommand,
 		uninstallCommand,
 		offCommand,
@@ -90,6 +91,11 @@ func helpEntries() []helpEntry {
 			"Install binaries into a prefix from release assets",
 		},
 		{upgradeCommand, usageSynopsis(reasonUpgradeUsage), "Upgrade an existing install prefix"},
+		{
+			updateCommand,
+			usageSynopsis(reasonUpdateUsage),
+			"Download and install a newer published release",
+		},
 		{
 			uninstallCommand,
 			usageSynopsis(reasonUninstallUsage),
