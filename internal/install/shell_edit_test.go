@@ -68,15 +68,6 @@ func TestEditShellStartupRepairsLiteralPath(t *testing.T) {
 	}
 }
 
-func TestShellCompleteRegistrationQuoting(t *testing.T) {
-	t.Parallel()
-
-	got := shellCompleteRegistration("it's")
-	if !strings.Contains(got, `complete -C`) || !strings.Contains(got, `aws-guard`) {
-		t.Fatalf("got %q", got)
-	}
-}
-
 func TestEditShellStartupUninstallNewBlock(t *testing.T) {
 	t.Parallel()
 

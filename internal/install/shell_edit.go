@@ -263,19 +263,7 @@ func shellBlockInnerRecognized(inner []string, prefix string) bool {
 		return true
 	}
 
-	want := shellCompletionInnerLines(prefix)
-
-	if len(rest) != len(want) {
-		return false
-	}
-
-	for i := range want {
-		if rest[i] != want[i] {
-			return false
-		}
-	}
-
-	return true
+	return shellCompletionRestRecognized(rest, prefix)
 }
 
 func joinStartupLines(lines []string) string {

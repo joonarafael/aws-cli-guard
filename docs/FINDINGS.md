@@ -333,3 +333,15 @@ Why it mattered: `aws-guard update` could treat a development build as infinitel
 What we do now: Foreground update runs only when the running stamp matches `^[0-9]+\\.[0-9]+\\.[0-9]+$`. Any other stamp exits 3 before network or prefix changes and stderr points at pinned `install.sh`.
 
 Where: [internal/cli/update.go](../internal/cli/update.go), [internal/update/apply_unix.go](../internal/update/apply_unix.go), [internal/cache/updates_validate.go](../internal/cache/updates_validate.go)
+
+## F-28: zsh compdef rejects a complete -C argument that contains =
+
+Date: 2026-12-17
+
+Found: `aws-guard shell` registered completion with `complete -C` and an argument of `AWS_CLI_GUARD_COMPLETE=1` plus the installed `aws-guard` path. zsh loads `complete` from `bashcompinit` and passes those arguments to `compdef`. When the first `compdef` argument contains `=`, every argument is read as `command=service`.
+
+Why it mattered: A new zsh printed two `compdef` errors and did not register Tab completion for `aws-guard`. Bash's builtin `complete` accepted the same line. Dropping the old line from uninstall recognition would make `aws-guard uninstall` exit 3 for a startup block this binary used to write.
+
+What we do now: The block defines a function that sets `AWS_CLI_GUARD_COMPLETE=1` and runs the installed `aws-guard`. `complete -C` names that function, so the argument has no `=`. Re-running `aws-guard shell` replaces a marked block that still embeds the assignment. Uninstall removes that older block as well as the current one. A hand-edited completion line inside the markers still exits 3.
+
+Where: [internal/install/shell_complete.go](../internal/install/shell_complete.go), [internal/install/shell_edit.go](../internal/install/shell_edit.go)
