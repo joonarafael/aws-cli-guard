@@ -113,6 +113,8 @@ Verbose troubleshooting: `AWS_CLI_GUARD_LOG=verbose` or `level = "verbose"` in `
 
 ## Maintain
 
+Dependabot opens weekly version-update pull requests for Go modules and GitHub Actions ([.github/dependabot.yml](.github/dependabot.yml)). A new release waits three days before it is proposed. Updates in the same ecosystem share one pull request. Security updates ignore that schedule and cooldown. Pins that live only in the Makefile or workflow `env` blocks, such as rumdl, actionlint, and ShellCheck, still need a manual bump.
+
 ### Bump golangci-lint
 
 ```bash

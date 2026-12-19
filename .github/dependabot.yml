@@ -1,0 +1,44 @@
+# Version updates for Go modules and GitHub Actions.
+# Security updates ignore the schedule and the cooldown.
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: "/"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    allow:
+      - dependency-type: direct
+      # go.mod currently records these as indirect, so version updates skip
+      # them unless they are named here. minisign is imported by
+      # internal/update. golangci-lint is a Go tool dependency.
+      - dependency-name: aead.dev/minisign
+        dependency-type: all
+      - dependency-name: github.com/golangci/golangci-lint/v2
+        dependency-type: all
+    groups:
+      go-modules:
+        applies-to: version-updates
+        patterns:
+          - "*"
+      go-modules-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    groups:
+      github-actions:
+        applies-to: version-updates
+        patterns:
+          - "*"
+      github-actions-security:
+        applies-to: security-updates
+        patterns:
+          - "*"

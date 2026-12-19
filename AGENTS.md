@@ -32,7 +32,7 @@ You can talk with the user in any language they prefer. The codebase, documentat
 | Libraries | `internal/` | Packages that exist today |
 | Docs | `docs/` | Design, architecture, isolation deployments, findings, coding style |
 | Contributing | `CONTRIBUTING.md` | Build, test, maintain, contribute |
-| GitHub | `.github/` | PR template, issue forms, workflows |
+| GitHub | `.github/` | PR template, issue forms, workflows, Dependabot |
 | Lint scripts | `scripts/lint/` | Go file length, rumdl, golangci-lint config check |
 | Build | `Makefile` | Day-to-day targets |
 | CI | `.github/workflows/ci.yml`, `.github/workflows/aws-cli-ceiling-watch.yml` | Hygiene gate, secret scan, workflow lint, ShellCheck, govulncheck; weekly AWS CLI ceiling watch |
