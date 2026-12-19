@@ -36,7 +36,7 @@ func finishExistingDir(path string, info os.FileInfo) error {
 		return fmt.Errorf("aws-cli-guard: %w: %q", ErrNotDirectory, path)
 	}
 
-	err := os.Chmod(path, dirMode)
+	err := os.Chmod(path, dirMode) //nolint:gosec // G302: 0700 is the private directory mode
 	if err != nil {
 		return fmt.Errorf("aws-cli-guard: chmod %q: %w", path, err)
 	}
@@ -67,7 +67,7 @@ func createDirTree(path string) error {
 		return fmt.Errorf("aws-cli-guard: mkdir %q: %w", path, err)
 	}
 
-	chmodErr := os.Chmod(path, dirMode)
+	chmodErr := os.Chmod(path, dirMode) //nolint:gosec // G302: 0700 is the private directory mode
 	if chmodErr != nil {
 		return fmt.Errorf("aws-cli-guard: chmod %q: %w", path, chmodErr)
 	}

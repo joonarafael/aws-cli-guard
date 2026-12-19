@@ -21,7 +21,7 @@ func ID() string {
 func getsid(pid int) (int, error) {
 	ret, _, errno := syscall.Syscall(syscall.SYS_GETSID, uintptr(pid), 0, 0)
 	if errno != 0 {
-		return 0, errno
+		return 0, fmt.Errorf("getsid: %w", errno)
 	}
 
 	return int(ret), nil
