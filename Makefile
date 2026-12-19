@@ -1,7 +1,7 @@
 SHELL := /bin/sh
 
 GOLANGCI_LINT_MODULE := github.com/golangci/golangci-lint/v2/cmd/golangci-lint
-GOLANGCI_LINT_VERSION ?= v2.14.0
+GOLANGCI_LINT_VERSION ?= v2.16.0
 
 # GitHub release tag is v$(RUMDL_VERSION). scripts/lint/rumdl.sh downloads it.
 RUMDL_VERSION ?= 0.3.0

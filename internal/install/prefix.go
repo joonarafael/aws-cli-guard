@@ -125,6 +125,7 @@ func ensurePrefixDirectory(prefix string) error {
 	info, err := os.Lstat(prefix)
 	if err != nil {
 		if os.IsNotExist(err) {
+			//nolint:gosec // G301: install prefix holds executables and is 0755
 			err = os.MkdirAll(prefix, installDirMode)
 			if err != nil {
 				return fmt.Errorf("aws-cli-guard: create install prefix %q: %w", prefix, err)

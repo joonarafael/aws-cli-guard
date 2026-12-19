@@ -3,6 +3,7 @@
 package agent
 
 import (
+	"fmt"
 	"syscall"
 	"unsafe"
 )
@@ -19,7 +20,7 @@ func ioctlIsTerminal(fd int) error {
 		uintptr(unsafe.Pointer(&term)), //nolint:gosec // ioctl requires termios address
 	)
 	if errno != 0 {
-		return errno
+		return fmt.Errorf("ioctl TCGETS: %w", errno)
 	}
 
 	return nil

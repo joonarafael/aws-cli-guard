@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-func TestResolvePrefixRelativeCwd(t *testing.T) { //nolint:paralleltest // uses t.Chdir
+func TestResolvePrefixRelativeCwd(t *testing.T) {
 	work := t.TempDir()
 
 	t.Chdir(work)
