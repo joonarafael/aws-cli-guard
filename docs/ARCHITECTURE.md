@@ -265,6 +265,8 @@ Last check result and user notice state for auto-update.
 | `shell bash\|zsh` | No | home | startup file block |
 | `help`, `version` | No | embedded version | — |
 
+`init` creates missing `config.toml` and `settings.toml`, leaves existing regular files unchanged, and exits successfully on repeat when both are already present. It still prompts on a terminal for `[updates].auto` when that answer is absent; headless runs leave automatic updates off. Policy validation is `aws-guard config validate`; confirmed policy reset is `aws-guard recover policy`.
+
 `policy explain <profile>` prints the ordinary rule for that profile name. `action` and `basis` are that rule. `precedence` repeats the basis name. `grant` is `required` when the ordinary action is `prompt`, and `not used` otherwise. Optional `approval_ttl` is unchanged. `credential_export` and `cli_update` stay file-level actions. `cli_update` prints the effective action, which is `prompt` when the section is absent. Explain does not read `grants.json` and does not classify the current process. Identity lines come from the AWS config fingerprint when that read succeeds.
 
 When `[agents.detection]` was present on load, explain prints `environment_markers` as `true` or `false`. When a recognized caller would use an `[agents]` rule for this profile, explain also prints `agent_action`, `agent_basis`, `agent_precedence`, and `agent_grant`. `agent_precedence` repeats that agent basis name. `agent_grant` follows `agent_action` the same way `grant` follows `action`. A loaded policy includes `[agents]` actions only when `environment_markers` is true, so those agent lines appear together with `environment_markers: true`.
