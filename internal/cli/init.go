@@ -13,7 +13,6 @@ import (
 const (
 	initCommand           = "init"
 	initArgsExact         = 2
-	reasonPolicyExists    = "the policy file already exists"
 	reasonInitPath        = "the config path could not be resolved"
 	reasonInitPolicyWrite = "the policy file could not be created"
 	reasonInitSettings    = "the settings file could not be created"
@@ -55,18 +54,6 @@ func runInit(args []string, env []string, stdout, stderr io.Writer, readLine rea
 
 	if err != nil {
 		output.Error(stderr, initCreateReason(err, false))
-
-		return output.CancelStatus
-	}
-
-	if !policyCreated && !settingsCreated {
-		if plan.headless {
-			writeInitSuccess(stdout, false, false, false, plan.printStayOff)
-
-			return 0
-		}
-
-		output.Error(stderr, reasonPolicyExists)
 
 		return output.CancelStatus
 	}
