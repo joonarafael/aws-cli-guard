@@ -142,7 +142,13 @@ self_test() {
 		exit 1
 	fi
 
-	minisign -G -W -p "${workdir}/pub.key" -s "${workdir}/sec.key" >/dev/null 2>&1 || {
+	# minisign 2 defaults to SLH-DSA and needs -E for Ed25519. 0.x rejects -E.
+	set --
+	if minisign -h 2>&1 | grep -q '^-E[[:space:]]'; then
+		set -- -E
+	fi
+
+	minisign -G "$@" -W -p "${workdir}/pub.key" -s "${workdir}/sec.key" >/dev/null 2>&1 || {
 		if ! command -v minisign >/dev/null 2>&1; then
 			echo 'release-sign-checksums self-test: minisign not on PATH' >&2
 			exit 1
