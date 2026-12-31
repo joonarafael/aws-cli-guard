@@ -296,7 +296,9 @@ Why it mattered: `make test` on the macOS runner failed. `aead.dev/minisign` rej
 
 What we do now: The macOS CI job installs pinned minisign 0.12, which still creates Ed25519 keys and `.minisig` files. Linux CI keeps the distro package. Release verification stays on Ed25519.
 
-Where: [.github/workflows/ci.yml](../.github/workflows/ci.yml)
+Note (2026-12-31): Minisign 2.0.1 accepts `-E` on `-G` and then creates an Ed25519 key. Signing with that key needs no flag, writes `.minisig`, and `-E` together with `-s` is an error. The test helpers and the signing script's self-test pass `-E` only when `minisign -h` lists it, because 0.x rejects it.
+
+Where: [.github/workflows/ci.yml](../.github/workflows/ci.yml), [internal/install/minisign_helpers_test.go](../internal/install/minisign_helpers_test.go), [internal/update/minisign_helpers_test.go](../internal/update/minisign_helpers_test.go), [scripts/ci/release-sign-checksums.sh](../scripts/ci/release-sign-checksums.sh)
 
 ## F-25: aws login --redirect-port occupies the operation slot
 

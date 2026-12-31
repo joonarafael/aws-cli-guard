@@ -49,23 +49,33 @@ func minisignBinary(t *testing.T) string {
 	return ""
 }
 
+var minisignEd25519FlagRE = regexp.MustCompile(`(?m)^-E\s`)
+
+// minisignKeygenArgs builds arguments for an unencrypted Ed25519 key pair.
+// minisign 2 defaults to SLH-DSA and needs -E. 0.x rejects -E.
+func minisignKeygenArgs(t *testing.T, bin, secPath, pubPath string) []string {
+	t.Helper()
+
+	// The exit status of -h is not zero, so only the usage text matters.
+	usage, _ := exec.CommandContext(t.Context(), bin, "-h").CombinedOutput()
+
+	args := []string{"-G", "-s", secPath, "-p", pubPath, "-W"}
+	if minisignEd25519FlagRE.Match(usage) {
+		args = append(args, "-E")
+	}
+
+	return args
+}
+
 func generateMinisignKeypair(t *testing.T) (string, string) {
 	t.Helper()
 
 	work := t.TempDir()
 	pubPath := filepath.Join(work, "test.pub")
 	secPath := filepath.Join(work, "test.sec")
+	bin := minisignBinary(t)
 
-	cmd := exec.CommandContext(
-		t.Context(),
-		minisignBinary(t),
-		"-G",
-		"-s",
-		secPath,
-		"-p",
-		pubPath,
-		"-W",
-	)
+	cmd := exec.CommandContext(t.Context(), bin, minisignKeygenArgs(t, bin, secPath, pubPath)...)
 
 	out, err := cmd.CombinedOutput()
 	if err != nil {
